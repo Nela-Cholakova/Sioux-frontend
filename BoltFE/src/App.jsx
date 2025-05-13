@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import './App.css'
-import AdminHome from "./pages/userTrackingPage.jsx";
+
 
 
 function App() {
@@ -12,7 +12,7 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/user/tracking" element={<AdminHome />} />
+        
         <Route
           path="/"
           element={

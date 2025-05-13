@@ -1,19 +1,43 @@
-import React from 'react';
+import { useState, useEffect } from 'react';
+import deliveryService from '../service/deliveryService';
 import '../components/userTrackingComponent.css';
 
-const mockPackage = {
-    status: 'On Route',
-    sender: 'Sioux Lab 1, Eindhoven',
-    receiver: 'Sioux Lab 2',
-    progress: 80,
-    updates: [
-      { time: '08:00 AM', message: 'Out for delivery' },
-      { time: '06:30 AM', message: 'Arrived at regional hub' },
-      { time: '04:00 AM', message: 'Package picked up from Sioux Lab 1' },
-    ]
-};
+// const mockPackage = {
+//     status: 'On Route',
+//     sender: 'Sioux Lab 1, Eindhoven',
+//     receiver: 'Sioux Lab 2',
+//     progress: 80,
+//     updates: [
+//       { time: '08:00 AM', message: 'Out for delivery' },
+//       { time: '06:30 AM', message: 'Arrived at regional hub' },
+//       { time: '04:00 AM', message: 'Package picked up from Sioux Lab 1' },
+//     ]
+// };
 
-const ShippingProgress = () => {
+const ShippingProgress = ({ deliveryId = 2 }) => {
+  const [delivery, setDelivery] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    deliveryService.getDeliveryStatus(deliveryId)
+      .then(data => {
+        setDelivery(data);
+        setLoading(false);
+      })
+      .catch(error => {
+        console.error("Failed to load delivery status", error);
+        setLoading(false);
+      });
+  }, [deliveryId]);
+
+  if (loading) return <div className="tracking-page">Loading...</div>;
+  if (!delivery) return <div className="tracking-page">No delivery data found.</div>;
+
+  const pkg = delivery.packages?.[0];
+  const progress = delivery.status === "PENDING" ? 20 :
+                   delivery.status === "IN_PROGRESS" ? 60 :
+                   delivery.status === "DELIVERED" ? 100 : 0;
+
   return (
     <div className="page-background">
       <div className="tracking-page">
@@ -24,26 +48,25 @@ const ShippingProgress = () => {
 
         <div className="tracking-status">
           <span className="status-label">Status:</span>
-          <span className="status-value">{mockPackage.status}</span>
+          <span className="status-value">{delivery.status}</span>
           <div className="progress-bar">
-            <div className="progress-fill" style={{ width: `${mockPackage.progress}%` }}></div>
+            <div className="progress-fill" style={{ width: `${progress}%` }}></div>
           </div>
         </div>
 
         <div className="info-box">
-          <div><strong>Sender:</strong> {mockPackage.sender}</div>
-          <div><strong>Receiver:</strong> {mockPackage.receiver}</div>
+          <div><strong>Sender:</strong> {pkg?.sender?.name}</div>
+          <div><strong>Receiver:</strong> {pkg?.receiver?.name}</div>
+          <div><strong>Delivery Address:</strong> {pkg?.deliveryAddress}</div>
         </div>
 
         <div className="update-timeline">
           <h3>Delivery Updates</h3>
           <ul>
-            {mockPackage.updates.map((item, index) => (
-              <li key={index}>
-                <span className="update-time">{item.time}</span>
-                <span className="update-msg">{item.message}</span>
-              </li>
-            ))}
+            <li>
+              <span className="update-time">Now</span>
+              <span className="update-msg">Current status: {delivery.status}</span>
+            </li>
           </ul>
         </div>
       </div>
