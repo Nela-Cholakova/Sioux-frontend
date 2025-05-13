@@ -2,7 +2,7 @@ import React from 'react';
 import DropDownMenu from "../components/dropdownMenu"
 import SearchBar from "../components/searchBar"
 import DeliveryList from "../components/deliveryList"
-import './AdminPage.css';
+import './css/AdminPage.css';
 
 function AdminPage() {
   return (

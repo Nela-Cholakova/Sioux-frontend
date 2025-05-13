@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import deliveryService from '../service/deliveryService';
-import '../components/userTrackingComponent.css';
+import './css/userTracking.css';
 
 // const mockPackage = {
 //     status: 'On Route',
