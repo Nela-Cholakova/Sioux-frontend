@@ -1,5 +1,5 @@
 import React from 'react';
-import '../components/userTrackingComponent.css';
+import '../components/css/userTrackingComponent.css';
 
 const mockPackage = {
     status: 'On Route',

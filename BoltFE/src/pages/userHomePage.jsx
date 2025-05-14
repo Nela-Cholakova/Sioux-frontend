@@ -1,5 +1,5 @@
 import React from "react";
-import "../components/userHomeComponent.css";
+import "../components/css/userHomeComponent.css"
 import OrderListItem from "../components/orderListItem";
 
 const userHomePage = () => {
