@@ -1,9 +1,33 @@
-import React from "react";
-import "../components/userHomeComponent.css";
+import React, { useEffect, useState } from "react";
 import OrderListItem from "../components/orderListItem";
+import { getUserPackages } from "../api/packageServices";
+import "../components/css/userHomeComponent.css";
 
-const userHomePage = () => {
-  const orders = new Array(9).fill("List item");
+const UserHomePage = () => {
+  const userId = 5; // TODO: store userId upon logging in instead of hardcoding.
+  const [userPackages, setUserPackages] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchPackages() {
+      const result = await getUserPackages(userId);
+      if (result) {
+        setUserPackages(result);
+      }
+      setLoading(false);
+    }
+
+    fetchPackages();
+  }, [userId]);
+
+  if (loading) return <p>Loading orders...</p>;
+
+  const combinedOrders = [
+    ...(userPackages?.sentPackages || []),
+    ...(userPackages?.receivedPackages || [])
+  ];
+
+  console.log("Combined Orders:", combinedOrders);
 
   return (
     <div className="user-home-container">
@@ -20,13 +44,22 @@ const userHomePage = () => {
         </div>
 
         <div className="order-list">
-          {orders.map((item, index) => (
-            <OrderListItem key={index} item={item} />
-          ))}
+          {combinedOrders.length > 0 ? (
+            combinedOrders.map((order) => (
+              <OrderListItem
+                key={order.id}
+                name={order.receiver?.name?.charAt(0) || "?"}
+                item={order.deliveryAddress}
+                status={order.status || "-"}
+              />
+            ))
+          ) : (
+            <p>No orders found.</p>
+          )}
         </div>
       </div>
     </div>
   );
 };
 
-export default userHomePage;
+export default UserHomePage;

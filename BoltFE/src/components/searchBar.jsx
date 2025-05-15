@@ -1,12 +1,14 @@
-// components/SearchBar.jsx
 import React, { useState } from 'react';
-import './SearchBar.css';
+import './css/SearchBar.css';
 
-function SearchBar({ placeholder = 'Search...' }) {
+function SearchBar({ placeholder = 'Search...', onSearch }) {
   const [searchTerm, setSearchTerm] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (onSearch) {
+      onSearch(searchTerm);
+    }
   };
 
   return (
