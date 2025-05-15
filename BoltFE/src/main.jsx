@@ -5,6 +5,7 @@ import App from "./App.jsx";
 import UserHomePage from "./pages/userHomePage.jsx";
 import "./index.css";
 import UserTracking from "./pages/userTrackingPage.jsx";
+import DriverPackagesInfo from "./pages/driverPackagesInfo.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -13,6 +14,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <Route path="/" element={<App />} />
         <Route path="/track-orders" element={<UserHomePage />} />
         <Route path="/user/tracking/:id" element={<UserTracking />} />
+        <Route path="/user/packages" element={<DriverPackagesInfo />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>
