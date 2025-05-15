@@ -55,3 +55,146 @@
       padding: 0 8px;
     }
   }
+
+  .delivery-item-wrapper {
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+
+  .delivery-item-wrapper:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  .delivery-details {
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .back-button {
+    padding: 8px 16px;
+    background-color: #f0f0f0;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 16px;
+  }
+
+  .back-button:hover {
+    background-color: #e0e0e0;
+  }
+
+  .detail-row {
+    display: flex;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .detail-label {
+    font-weight: bold;
+    margin-right: 10px;
+    min-width: 80px;
+  }
+
+  .detail-section {
+    margin-top: 20px;
+  }
+
+  .items-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .item-row {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+  }
+
+  .delivery-details-container {
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
+  }
+
+  .delivery-details-container h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #333;
+  }
+
+  .delivery-details-container h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+  }
+
+  .packages-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .package-item {
+    margin-bottom: 16px;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .package-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background-color: #f5f5f5;
+  }
+
+  .package-weight {
+    font-weight: 600;
+  }
+
+  .package-status {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 12px;
+    text-transform: capitalize;
+  }
+
+  .package-details {
+    padding: 12px;
+  }
+
+  .no-packages {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+  }
+
+  .loading, .error {
+    padding: 20px;
+    text-align: center;
+  }
+
+  .loading {
+    color: #3498db;
+  }
+
+  .error {
+    color: #e74c3c;
+  }
+
+  .delivery-status.in-transit {
+    background-color: #d6eaf8; /* Light blue */
+    color: #2874a6; /* Dark blue */
+  }
+
+  .delivery-status.in_transit {
+    background-color: #d6eaf8;
+    color: #2874a6;
+  }
