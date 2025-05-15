@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 import deliveryService from '../service/deliveryService';
 import './css/userTracking.css';
 
@@ -14,7 +15,9 @@ import './css/userTracking.css';
 //     ]
 // };
 
-const ShippingProgress = ({ deliveryId = 2 }) => {
+const ShippingProgress = () => {
+  const { id } = useParams();
+  const deliveryId = parseInt(id);
   const [delivery, setDelivery] = useState(null);
   const [loading, setLoading] = useState(true);
 
