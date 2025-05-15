@@ -1,0 +1,75 @@
+.delivery-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.delivery-item:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.delivery-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.delivery-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #3498db;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.delivery-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.order-number {
+  font-weight: 600;
+  color: #333;
+}
+
+.package-count {
+  font-size: 12px;
+  color: #666;
+}
+
+.delivery-status {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 12px;
+  text-transform: capitalize;
+}
+
+.delivery-status.pending {
+  background-color: #ffeaa7;
+  color: #d68910;
+}
+
+.delivery-status.in-transit {
+  background-color: #d6eaf8;
+  color: #2874a6;
+}
+
+.delivery-status.delivered {
+  background-color: #d5f5e3;
+  color: #1e8449;
+}
+
+.delivery-status.cancelled {
+  background-color: #f5b7b1;
+  color: #922b21;
+}
