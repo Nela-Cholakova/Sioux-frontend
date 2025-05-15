@@ -1,14 +1,13 @@
 import axios from "axios";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_BASE_URL } from './config';
 
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_BASE_URL,
 });
 
 const getDeliveryStatus = async (deliveryId) => {
   try {
-    const response = await api.get(`/deliveries/${deliveryId}/status`);
+    const response = await api.get(`/deliveries/${deliveryId}`);
     return response.data;
   } catch (error) {
     console.error("Error fetching delivery status:", error);

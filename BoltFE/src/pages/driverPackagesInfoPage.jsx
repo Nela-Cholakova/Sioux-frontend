@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import packageService from '../api/packageService';
-import './css/driverPackagesInfo.css';
+import packageService from '../api/deliveryService.js'
+import './css/driverPackagesInfoPage.css';
 
 // Mock data
 const mockPackages = [

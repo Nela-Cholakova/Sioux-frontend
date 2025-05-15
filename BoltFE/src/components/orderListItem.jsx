@@ -1,9 +1,5 @@
 import React from "react";
-<<<<<<< HEAD
-import "../pages/css/userHomeComponent.css";
-=======
 import "./css/userHomeComponent.css";
->>>>>>> Nela
 
 const OrderListItem = ({ name = "A", item = "List item", status = "-" }) => {
   return (

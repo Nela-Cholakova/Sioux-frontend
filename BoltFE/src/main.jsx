@@ -6,7 +6,7 @@ import UserHomePage from "./pages/userHomePage.jsx";
 import AdminPage from "./pages/adminPage.jsx";
 import "./index.css";
 import UserTracking from "./pages/userTrackingPage.jsx";
-import DriverPackagesInfo from "./pages/driverPackagesInfo.jsx";
+import DriverPackagesInfo from "./pages/driverPackagesInfoPage.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

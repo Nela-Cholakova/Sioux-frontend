@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import OrderListItem from "../components/orderListItem";
-import { getUserPackages } from "../service/packageServices";
-import "../pages/css/userHomeComponent.css";
+import { getUserPackages } from "../api/packageServices";
+import "../components/css/userHomeComponent.css";
 
 const UserHomePage = () => {
   const userId = 5; // TODO: store userId upon logging in instead of hardcoding.

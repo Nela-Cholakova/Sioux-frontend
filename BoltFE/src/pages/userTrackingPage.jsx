@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import deliveryService from '../service/deliveryService';
-import './css/userTracking.css';
+import deliveryAPI from '../api/deliveryAPI.js';
+import './css/userTrackingPage.css';
 
 // const mockPackage = {
 //     status: 'On Route',
@@ -22,7 +22,7 @@ const ShippingProgress = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    deliveryService.getDeliveryStatus(deliveryId)
+    deliveryAPI.getDeliveryById(deliveryId)
       .then(data => {
         setDelivery(data);
         setLoading(false);

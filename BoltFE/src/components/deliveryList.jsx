@@ -1,6 +1,6 @@
 import React from 'react';
 import './css/deliveryList.css';
-import DeliveryItem from './deliveryItem';
+import DeliveryItem from '../components/deliveryItem';
 
 function DeliveryList({ deliveries = [], onDeliveryClick }) {
   return (
