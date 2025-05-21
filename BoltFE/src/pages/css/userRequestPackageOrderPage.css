@@ -1,45 +1,75 @@
 /* employeePickupRequest.css */
-.pickup-request-page {
-    padding: 20px;
-    max-width: 800px;
+.request-package-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 24px;
+    background-color: #f5f7f9;
+    min-height: calc(100vh - 64px);
+    max-width: 1000px;
     margin: 0 auto;
-    background-color: #fff;
-    min-height: 100vh;
 }
 
-.pickup-request-page h1 {
+.page-header {
+    margin-bottom: 24px;
+}
+
+.page-header h1 {
     font-size: 28px;
-    margin-bottom: 16px;
     color: #333;
+    margin: 0;
+}
+
+.request-container {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0;
+    box-sizing: border-box;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
 .page-description {
+    text-align: center;
+    margin: 20px auto;
+    max-width: 800px;
     color: #666;
     margin-bottom: 24px;
     font-size: 16px;
+    line-height: 1.5;
 }
 
 .pickup-form {
+    width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    align-items: center;
 }
 
 .form-section {
-    padding: 20px;
-    border-radius: 8px;
+    width: 100%;
+    padding: 30px;
     background-color: #f9f9f9;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    box-sizing: border-box;
+    margin-bottom: 20px;
 }
 
 .form-section h2 {
     font-size: 20px;
-    margin-bottom: 16px;
-    color: #444;
+    margin-bottom: 20px;
+    color: #333;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eee;
 }
 
 .form-group {
-    margin-bottom: 16px;
+    margin-bottom: 20px;
+    width: 100%;
 }
 
 .form-group label {
@@ -49,80 +79,87 @@
     color: #555;
 }
 
-.form-group input[type="text"],
-.form-group input[type="tel"],
-.form-group input[type="number"],
+.form-group input,
 .form-group textarea {
     width: 100%;
     padding: 10px;
     border: 1px solid #ddd;
     border-radius: 4px;
-    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #5C98A7;
+    box-shadow: 0 0 0 2px rgba(92, 152, 167, 0.2);
 }
 
 .form-group textarea {
     resize: vertical;
-    min-height: 80px;
-}
-
-.checkbox-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.checkbox-group input {
-    width: auto;
-}
-
-.checkbox-group label {
-    margin-bottom: 0;
+    min-height: 100px;
 }
 
 .submit-button {
-    background-color: #3498db;
+    margin: 20px auto;
+    padding: 12px 24px;
+    background-color: #F96302;
     color: white;
     border: none;
-    padding: 12px 24px;
-    font-size: 16px;
     border-radius: 4px;
+    font-size: 16px;
+    font-weight: 600;
     cursor: pointer;
     transition: background-color 0.2s;
-    align-self: flex-end;
+    width: auto;
+    min-width: 180px;
 }
 
 .submit-button:hover {
-    background-color: #2980b9;
+    background-color: #e55a00;
 }
 
 .submit-button:disabled {
-    background-color: #95a5a6;
+    background-color: #ccc;
     cursor: not-allowed;
 }
 
 .alert {
-    padding: 12px 16px;
-    border-radius: 4px;
-    margin-bottom: 20px;
+    padding: 16px;
+    border-radius: 6px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
 }
 
 .alert.success {
     background-color: #d5f5e3;
     color: #27ae60;
+    border-left: 4px solid #27ae60;
 }
 
 .alert.error {
     background-color: #fadbd8;
     color: #e74c3c;
+    border-left: 4px solid #e74c3c;
 }
 
 /* Responsive styles */
-@media (max-width: 600px) {
-    .pickup-request-page {
-        padding: 15px;
+@media (max-width: 768px) {
+    .request-package-page {
+        padding: 16px;
+    }
+
+    .request-container {
+        padding: 16px;
     }
 
     .form-section {
-        padding: 15px;
+        padding: 16px;
+    }
+
+    .submit-button {
+        align-self: stretch;
+        width: 100%;
     }
 }

@@ -90,10 +90,6 @@ function AdminPage() {
     try {
       setLoading(true);
       const deliveryDetails = await deliveryAPI.getDeliveryById(delivery.id);
-      console.log('Delivery details:', deliveryDetails);
-      if (deliveryDetails.packages && deliveryDetails.packages.length > 0) {
-        console.log('Package example:', deliveryDetails.packages[0]);
-      }
       setSelectedDelivery(deliveryDetails);
       setLoading(false);
     } catch (err) {
@@ -130,23 +126,23 @@ function AdminPage() {
           
           <h2>Order #{selectedDelivery.orderNumber}</h2>
           
-          <div className="detail-row">
-            <span className="detail-label">Status:</span>
+          <div className="detail-row-parent">
+            <span className="detail-label-parent">Status:</span>
             <span className={`delivery-status ${selectedDelivery.status?.toLowerCase().replace(' ', '-')}`}>
               {selectedDelivery.status}
             </span>
           </div>
           
           {selectedDelivery.lab && (
-            <div className="detail-row">
-              <span className="detail-label">Destination:</span>
+            <div className="detail-row-parent">
+              <span className="detail-label-parent">Destination:</span>
               <span>{selectedDelivery.lab.name}</span>
             </div>
           )}
           
           {selectedDelivery.driver && (
-            <div className="detail-row">
-              <span className="detail-label">Driver:</span>
+            <div className="detail-row-parent">
+              <span className="detail-label-parent">Driver:</span>
               <span>{selectedDelivery.driver.name}</span>
             </div>
           )}
@@ -188,7 +184,7 @@ function AdminPage() {
         </div>
       ) : (
         <>
-          <h1>Deliveries:</h1>
+          <h1>Deliveries</h1>
           <div className="delivery-list-container">
             {filteredDeliveries.length === 0 ? (
               <div className="no-deliveries">No deliveries found</div>
