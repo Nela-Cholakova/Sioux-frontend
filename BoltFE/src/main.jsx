@@ -5,6 +5,7 @@ import App from "./App.jsx";
 import UserHomePage from "./pages/userHomePage.jsx";
 import AdminPage from "./pages/adminPage.jsx";
 import "./index.css";
+import EmployeePickupRequest from "./pages/userRequestPackageOrderPage.jsx";
 import UserTracking from "./pages/userTrackingPage.jsx";
 import DriverPackagesInfo from "./pages/driverPackagesInfoPage.jsx";
 import UserRequestPackageOrder from "./pages/userRequestPackageOrderPage.jsx";
