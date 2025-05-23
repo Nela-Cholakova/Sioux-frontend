@@ -85,7 +85,7 @@ const { id: packageId } = useParams();
             <div className="tracking-status-section">
               <div className="status-header">
                 <span className="status-label">Current Status</span>
-                <span className={status-badge ${getStatusClass(userPackage.status)}}>
+                <span className={`status-badge ${getStatusClass(userPackage.status)}`}>
                   {getStatusText(userPackage.status)}
                 </span>
               </div>
@@ -94,7 +94,8 @@ const { id: packageId } = useParams();
                 <div className="progress-bar">
                   <div
                     className="progress-fill"
-                    style={{ width: ${calculateProgress(userPackage.status)}% }}
+                    style={{ width: `${calculateProgress(userPackage.status)}%` }}
+
                   ></div>
                 </div>
 
