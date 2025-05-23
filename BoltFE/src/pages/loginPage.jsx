@@ -5,13 +5,13 @@ function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-container">
-        <div className="logo-container">
+        {/* <div className="logo-container">
           <img 
             src="/logo.jpg" 
             alt="Sioux Technologies" 
             className="login-logo"
           />
-        </div>
+        </div> */}
         
         <h1>Sign In</h1>
         
@@ -44,11 +44,11 @@ function LoginPage() {
               Sign In
             </button>
             
-            <div className="form-links">
+            {/* <div className="form-links">
               <a href="#forgot-password" className="forgot-password">
                 Forgot password?
               </a>
-            </div>
+            </div> */}
           </div>
         </form>
       </div>
