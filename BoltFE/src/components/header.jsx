@@ -1,21 +1,80 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import authService from '../api/authService'; // update path if needed
 import './css/header.css';
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userRole, setUserRole] = useState(null);
   const location = useLocation();
 
-  const toggleMobileMenu = () => {
-    setMobileMenuOpen(!mobileMenuOpen);
-  };
+  useEffect(() => {
+    if (authService.isLoggedIn()) {
+      const token = authService.getDecodedToken();
+      let role = token?.role || token?.authorities?.[0];
 
-  const closeMobileMenu = () => {
-    setMobileMenuOpen(false);
-  };
+      if (role?.startsWith('ROLE_')) {
+        role = role.replace('ROLE_', '').toUpperCase();
+      }
 
-  const isActive = (path) => {
-    return location.pathname === path;
+      setUserRole(role);
+    }
+  }, []);
+
+  const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+  const isActive = (path) => location.pathname === path;
+
+  const renderLinks = () => {
+    switch (userRole) {
+      case 'ADMIN':
+        return (
+          <>
+            <li>
+              <Link to="/admin" className={isActive('/admin') ? 'active' : ''} onClick={closeMobileMenu}>
+                Manager Overview
+              </Link>
+            </li>
+            <li>
+              <Link to="/logout" className={isActive('/logout') ? 'active' : ''} onClick={closeMobileMenu}>
+                Logout
+              </Link>
+            </li>
+          </>
+        );
+      case 'EMPLOYEE':
+        return (
+          <>
+            <li>
+              <Link to="/track-orders" className={isActive('/track-orders') ? 'active' : ''} onClick={closeMobileMenu}>
+                Dashboard
+              </Link>
+            </li>
+            <li>
+              <Link to="/logout" className={isActive('/logout') ? 'active' : ''} onClick={closeMobileMenu}>
+                Logout
+              </Link>
+            </li>
+          </>
+        );
+      case 'DRIVER':
+        return (
+          <>
+            <li>
+              <Link to="/user/packages" className={isActive('/user/packages') ? 'active' : ''} onClick={closeMobileMenu}>
+                My Packages
+              </Link>
+            </li>
+            <li>
+              <Link to="/logout" className={isActive('/logout') ? 'active' : ''} onClick={closeMobileMenu}>
+                Logout
+              </Link>
+            </li>
+          </>
+        );
+      default:
+        return null;
+    }
   };
 
   return (
@@ -23,67 +82,23 @@ const Header = () => {
       <div className="header-container">
         <div className="header-left">
           <Link to="/" className="logo-container">
-            <img 
-              src="/logo.jpg" 
-              alt="Logo" 
-              className="logo" 
-              style={{ maxWidth: '120px', height: 'auto' }} 
-            />
+            <img src="/logo.jpg" alt="Logo" className="logo" style={{ maxWidth: '120px', height: 'auto' }} />
           </Link>
         </div>
 
         <nav className={`navigation ${mobileMenuOpen ? 'active' : ''}`}>
           <ul className="nav-links">
-            <li>
-              <Link 
-                to="/track-orders" 
-                className={isActive('/track-orders') ? 'active' : ''} 
-                onClick={closeMobileMenu}
-              >
-                Dashboard
-              </Link>
-            </li>
-            <li>
-              <Link 
-                to="/admin" 
-                className={isActive('/admin') ? 'active' : ''} 
-                onClick={closeMobileMenu}
-              >
-                Manager Overview
-              </Link>
-            </li>
-            <li>
-              <Link 
-                to="/user/packages" 
-                className={isActive('/user/packages') ? 'active' : ''} 
-                onClick={closeMobileMenu}
-              >
-                My Packages
-              </Link>
-            </li>
-            <li>
-              <Link 
-                to="/logout" 
-                className={isActive('/logout') ? 'active' : ''} 
-                onClick={closeMobileMenu}
-              >
-                Logout
-              </Link>
-            </li>
+            {renderLinks()}
           </ul>
         </nav>
 
-        <button 
-          className={`mobile-menu-toggle ${mobileMenuOpen ? 'active' : ''}`} 
-          onClick={toggleMobileMenu}
-          aria-label="Toggle menu"
-        >
+        <button className={`mobile-menu-toggle ${mobileMenuOpen ? 'active' : ''}`} onClick={toggleMobileMenu} aria-label="Toggle menu">
           <span className="bar"></span>
           <span className="bar"></span>
           <span className="bar"></span>
         </button>
       </div>
-      
+
       {mobileMenuOpen && (
         <div className="mobile-overlay" onClick={closeMobileMenu}></div>
       )}

@@ -10,6 +10,7 @@ import UserTracking from "./pages/userTrackingPage.jsx";
 import DriverPackagesInfo from "./pages/driverPackagesInfoPage.jsx";
 import UserRequestPackageOrder from "./pages/userRequestPackageOrderPage.jsx";
 import LoginPage from "./pages/loginPage.jsx";
+import LogoutPage from "./pages/logoutPage.jsx"; 
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -18,6 +19,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <Route path="/" element={<App />}>
           <Route index element={<LoginPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/logout" element={<LogoutPage />} />
           <Route path="/track-orders" element={<UserHomePage />} />
           <Route path="/user/tracking/:id" element={<UserTracking />} />
           <Route path="/user/packages" element={<DriverPackagesInfo />} />
