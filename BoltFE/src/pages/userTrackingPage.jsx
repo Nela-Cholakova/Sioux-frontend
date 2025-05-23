@@ -1,88 +1,62 @@
 import { useState, useEffect } from 'react';
-import { useParams, useLocation, Link } from 'react-router-dom';
-import deliveryAPI from '../api/deliveryAPI.js';
+import { useParams, Link } from 'react-router-dom';
+import packageService from '../api/packageService.js';
 import './css/userTrackingPage.css';
 
-// const mockPackage = {
-//     status: 'On Route',
-//     sender: 'Sioux Lab 1, Eindhoven',
-//     receiver: 'Sioux Lab 2',
-//     progress: 80,
-//     updates: [
-//       { time: '08:00 AM', message: 'Out for delivery' },
-//       { time: '06:30 AM', message: 'Arrived at regional hub' },
-//       { time: '04:00 AM', message: 'Package picked up from Sioux Lab 1' },
-//     ]
-// };
-
 const ShippingProgress = () => {
-  const { id } = useParams();
-  const location = useLocation();
-  const searchParams = new URLSearchParams(location.search);
-  const packageId = searchParams.get('packageId');
-  const deliveryId = parseInt(id);
-  const [delivery, setDelivery] = useState(null);
+const { id: packageId } = useParams();
+  const [userPackage, setPackage] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchDelivery = async () => {
+    const fetchPackage = async () => {
       try {
-        const data = await deliveryAPI.getDeliveryById(deliveryId);
+        const data = await packageService.getPackage(packageId);
         if (!data) {
-          setError("Delivery not found. This delivery might have been deleted or might not exist.");
+          setError("Package not found. It may have been deleted or doesn't exist.");
         } else {
-          setDelivery(data);
-          
-          // If we have a packageId, find the specific package in the delivery
-          if (packageId && data && data.packages) {
-            const targetPackage = data.packages.find(p => p.id === parseInt(packageId));
-            if (targetPackage) {
-              // Set the first package to be the one that was clicked
-              data.packages = [targetPackage, ...data.packages.filter(p => p.id !== parseInt(packageId))];
-            }
-          }
+          setPackage(data);
         }
-        setLoading(false);
       } catch (error) {
-        console.error("Failed to load delivery status", error);
-        setError("Failed to load delivery information. Please try again or contact support if the problem persists.");
+        console.error("Failed to load package information", error);
+        setError("Failed to load package information. Please try again or contact support if the problem persists.");
+      } finally {
         setLoading(false);
       }
     };
 
-    fetchDelivery();
-  }, [deliveryId, packageId]);
+    if (packageId) {
+      fetchPackage();
+    } else {
+      setError("No package ID provided.");
+      setLoading(false);
+    }
+  }, [packageId]);
 
-  // Helper function to get status class
   const getStatusClass = (status) => {
     if (!status) return "";
-    
-    status = status.toLowerCase();
-    if (status.includes("pending")) return "pending";
-    if (status.includes("progress") || status.includes("transit")) return "in-transit";
-    if (status.includes("delivered") || status.includes("completed")) return "delivered";
+    const lowered = status.toLowerCase();
+    if (lowered.includes("pending")) return "pending";
+    if (lowered.includes("progress") || lowered.includes("transit")) return "in-transit";
+    if (lowered.includes("delivered") || lowered.includes("completed")) return "delivered";
     return "";
   };
 
-  // Helper function to get formatted status text
   const getStatusText = (status) => {
     if (!status) return "Unknown";
-    
-    // Replace underscores with spaces and capitalize each word
-    return status.split('_')
-      .map(word => word.charAt(0) + word.slice(1).toLowerCase())
+    return status
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
   };
 
-  // Calculate progress percentage based on status
   const calculateProgress = (status) => {
     if (!status) return 0;
-    
-    status = status.toLowerCase();
-    if (status.includes("pending")) return 25;
-    if (status.includes("progress") || status.includes("transit")) return 75;
-    if (status.includes("delivered") || status.includes("completed")) return 100;
+    const lowered = status.toLowerCase();
+    if (lowered.includes("pending")) return 25;
+    if (lowered.includes("progress") || lowered.includes("transit")) return 75;
+    if (lowered.includes("delivered") || lowered.includes("completed")) return 100;
     return 0;
   };
 
@@ -99,31 +73,32 @@ const ShippingProgress = () => {
         <div className="loading">Loading tracking information...</div>
       ) : error ? (
         <div className="error">{error}</div>
-      ) : !delivery ? (
-        <div className="no-data">No delivery information found.</div>
+      ) : !userPackage ? (
+        <div className="no-data">No package information found.</div>
       ) : (
         <div className="tracking-content">
           <div className="tracking-card">
             <div className="tracking-order-number">
-              Order #{delivery.orderNumber || deliveryId}
+              Order #{userPackage.orderNumber || userPackage.id}
             </div>
-          
+
             <div className="tracking-status-section">
               <div className="status-header">
                 <span className="status-label">Current Status</span>
-                <span className={`status-badge ${getStatusClass(delivery.status)}`}>
-                  {getStatusText(delivery.status)}
+                <span className={`status-badge ${getStatusClass(userPackage.status)}`}>
+                  {getStatusText(userPackage.status)}
                 </span>
               </div>
-              
+
               <div className="progress-container">
                 <div className="progress-bar">
-                  <div 
-                    className="progress-fill" 
-                    style={{ width: `${calculateProgress(delivery.status)}%` }}
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${calculateProgress(userPackage.status)}%` }}
+
                   ></div>
                 </div>
-                
+
                 <div className="progress-labels">
                   <span className="progress-step">Order Placed</span>
                   <span className="progress-step">In Transit</span>
@@ -131,37 +106,32 @@ const ShippingProgress = () => {
                 </div>
               </div>
             </div>
-            
+
             <div className="tracking-details">
               <h3>Package Details</h3>
-              
-              {delivery.packages && delivery.packages.length > 0 ? (
-                <div className="package-info">
-                  <div className="info-row">
-                    <span className="info-label">From:</span>
-                    <span className="info-value">{delivery.packages[0]?.sender?.name || 'N/A'}</span>
-                  </div>
-                  
-                  <div className="info-row">
-                    <span className="info-label">To:</span>
-                    <span className="info-value">{delivery.packages[0]?.receiver?.name || 'N/A'}</span>
-                  </div>
-                  
-                  <div className="info-row">
-                    <span className="info-label">Address:</span>
-                    <span className="info-value">{delivery.packages[0]?.deliveryAddress || 'N/A'}</span>
-                  </div>
-                  
-                  <div className="info-row">
-                    <span className="info-label">Weight:</span>
-                    <span className="info-value">{delivery.packages[0]?.weight || 0} kg</span>
-                  </div>
+              <div className="package-info">
+                <div className="info-row">
+                  <span className="info-label">From:</span>
+                  <span className="info-value">{userPackage.sender?.name || 'N/A'}</span>
                 </div>
-              ) : (
-                <div className="no-package-info">No package details available</div>
-              )}
+
+                <div className="info-row">
+                  <span className="info-label">To:</span>
+                  <span className="info-value">{userPackage.receiver?.name || 'N/A'}</span>
+                </div>
+
+                <div className="info-row">
+                  <span className="info-label">Address:</span>
+                  <span className="info-value">{userPackage.deliveryAddress || 'N/A'}</span>
+                </div>
+
+                <div className="info-row">
+                  <span className="info-label">Weight:</span>
+                  <span className="info-value">{userPackage.weight || 0} kg</span>
+                </div>
+              </div>
             </div>
-            
+
             <div className="delivery-timeline">
               <h3>Delivery Timeline</h3>
               <ul className="timeline">
@@ -169,10 +139,10 @@ const ShippingProgress = () => {
                   <div className="timeline-marker"></div>
                   <div className="timeline-content">
                     <p className="timeline-date">Current Status</p>
-                    <p className="timeline-text">{getStatusText(delivery.status)}</p>
+                    <p className="timeline-text">{getStatusText(userPackage.status)}</p>
                   </div>
                 </li>
-                
+
                 <li className="timeline-item">
                   <div className="timeline-marker"></div>
                   <div className="timeline-content">
