@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import authService from '../api/authService';
+import { useAuth } from '../components/AuthContext'; 
 import './css/loginPage.css';
 
 function LoginPage() {
@@ -9,16 +9,12 @@ function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { userRole, login } = useAuth();
 
+  
   useEffect(() => {
-    if (authService.isLoggedIn()) {
-      const decodedToken = authService.getDecodedToken();
-      let role = decodedToken?.role || decodedToken?.authorities?.[0];
-      if (role?.startsWith('ROLE_')) {
-        role = role.replace('ROLE_', '').toUpperCase();
-      }
-
-      switch (role) {
+    if (userRole) {
+      switch (userRole) {
         case 'EMPLOYEE':
           navigate('/track-orders');
           break;
@@ -32,38 +28,14 @@ function LoginPage() {
           break;
       }
     }
-  }, [navigate]);
+  }, [userRole, navigate]);
 
   const handleLogin = async () => {
     setLoading(true);
     setError('');
     try {
-      await authService.login(email, password);
-
-      let role = null;
-      if (authService.isLoggedIn()) {
-        const decodedToken = authService.getDecodedToken();
-        role = decodedToken?.role || decodedToken?.authorities?.[0];
-
-        if (role?.startsWith("ROLE_")) {
-          role = role.replace("ROLE_", "").toUpperCase();
-        }
-      }
-
-      switch (role) {
-        case 'EMPLOYEE':
-          navigate('/track-orders');
-          break;
-        case 'ADMIN':
-          navigate('/admin');
-          break;
-        case 'DRIVER':
-          navigate('/user/packages');
-          break;
-        default:
-          setError('Unknown role. Contact admin.');
-      }
-    } catch (err) {
+      await login(email, password); 
+    } catch {
       setError('Invalid credentials. Please try again.');
     } finally {
       setLoading(false);
