@@ -1,68 +1,38 @@
 import { useState, useEffect } from 'react';
-import packageService from '../api/deliveryService.js'
+import packageService from '../api/packageService.js'; // Use the correct API file
 import './css/driverPackagesInfoPage.css';
-
-// Mock data
-const mockPackages = [
-  {
-    id: 1,
-    sender: { name: "John Doe", id: 1 },
-    receiver: { name: "Jane Smith", id: 2 },
-    deliveryAddress: "123 Main St, Eindhoven",
-    weight: 2.5,
-    delivery: {
-      status: "IN_PROGRESS",
-      driverId: 4
-    }
-  },
-  {
-    id: 2,
-    sender: { name: "Alice Johnson", id: 3 },
-    receiver: { name: "Bob Wilson", id: 4 },
-    deliveryAddress: "456 Elm St, Eindhoven",
-    weight: 1.8,
-    delivery: {
-      status: "PENDING",
-      driverId: 4
-    }
-  },
-  {
-    id: 3,
-    sender: { name: "Sarah Connor", id: 5 },
-    receiver: { name: "Mike Thompson", id: 6 },
-    deliveryAddress: "789 Oak St, Eindhoven",
-    weight: 3.2,
-    delivery: {
-      status: "DELIVERED",
-      driverId: 4
-    }
-  }
-];
 
 const DriverPackagesInfo = () => {
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const driverId = 4;
+  const driverId = 4; // TODO: Replace with actual logged-in driver ID
 
   useEffect(() => {
-    // Simulate API call with setTimeout
-    setTimeout(() => {
-      const driverPackages = mockPackages
-        .filter(pkg => pkg?.delivery?.driverId === driverId)
-        .map(pkg => ({
-          ...pkg,
-          delivery: pkg.delivery || { status: 'UNKNOWN' }
-        }));
-      setPackages(driverPackages);
-      setLoading(false);
-    }, 1000);
-  }, []); 
+    const fetchPackages = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        // Fetch all packages from the backend
+        const allPackages = await packageService.getAllPackages();
+        // Filter packages assigned to this driver
+        const driverPackages = allPackages.filter(
+          pkg => pkg?.delivery?.driverId === driverId
+        );
+        setPackages(driverPackages);
+      } catch (err) {
+        setError('Failed to load packages.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchPackages();
+  }, [driverId]);
 
   // Status mapping for consistent styling
   const getStatusClass = (status) => {
     if (!status) return "";
-    
     status = status.toLowerCase();
     if (status.includes("pending")) return "pending";
     if (status.includes("progress") || status.includes("transit")) return "in-transit";
@@ -93,26 +63,24 @@ const DriverPackagesInfo = () => {
                     {pkg.delivery?.status}
                   </span>
                 </div>
-                
                 <div className="package-content">
                   <div className="info-row">
-                    <span className="info-label">From:</span> 
+                    <span className="info-label">From:</span>
                     <span className="info-value">{pkg.sender?.name}</span>
                   </div>
                   <div className="info-row">
-                    <span className="info-label">To:</span> 
+                    <span className="info-label">To:</span>
                     <span className="info-value">{pkg.receiver?.name}</span>
                   </div>
                   <div className="info-row">
-                    <span className="info-label">Address:</span> 
-                    <span className="info-value">{pkg.deliveryAddress}</span>
+                    <span className="info-label">Address:</span>
+                    <span className="info-value">{pkg.deliveryAddress || pkg.delivery_address || 'N/A'}</span>
                   </div>
                   <div className="info-row">
-                    <span className="info-label">Weight:</span> 
+                    <span className="info-label">Weight:</span>
                     <span className="info-value">{pkg.weight} kg</span>
                   </div>
                 </div>
-                
                 <div className="package-actions">
                   <button className="action-button update-status">Update Status</button>
                 </div>
