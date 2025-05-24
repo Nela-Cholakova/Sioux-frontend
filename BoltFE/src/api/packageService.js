@@ -21,13 +21,15 @@ const getPackage = async (packageId) => {
 const getAllPackages = async () => {
   try {
     const response = await api.get("/packages");
-    if (!response.data) {
-      throw new Error('No data received from server');
+    console.log('API Response:', response.data); // Add this
+    if (response.data && response.data.packages) {
+      console.log('Extracted packages:', response.data.packages); // Add this
+      return response.data.packages;
     }
-    return Array.isArray(response.data) ? response.data : [];
+    return [];
   } catch (error) {
     console.error("Error fetching all packages:", error.message);
-    return [];
+    throw error;
   }
 };
 // Create a new package
