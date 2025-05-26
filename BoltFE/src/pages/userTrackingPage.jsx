@@ -89,22 +89,6 @@ const { id: packageId } = useParams();
                   {getStatusText(userPackage.status)}
                 </span>
               </div>
-
-              <div className="progress-container">
-                <div className="progress-bar">
-                  <div
-                    className="progress-fill"
-                    style={{ width: `${calculateProgress(userPackage.status)}%` }}
-
-                  ></div>
-                </div>
-
-                <div className="progress-labels">
-                  <span className="progress-step">Order Placed</span>
-                  <span className="progress-step">In Transit</span>
-                  <span className="progress-step">Delivered</span>
-                </div>
-              </div>
             </div>
 
             <div className="tracking-details">
@@ -135,19 +119,27 @@ const { id: packageId } = useParams();
             <div className="delivery-timeline">
               <h3>Delivery Timeline</h3>
               <ul className="timeline">
-                <li className="timeline-item active">
+                <li className={`timeline-item ${userPackage.status === 'PENDING' ? 'active' : userPackage.status === 'IN_TRANSIT' || userPackage.status === 'DELIVERED' ? 'completed' : ''}`}>
                   <div className="timeline-marker"></div>
                   <div className="timeline-content">
-                    <p className="timeline-date">Current Status</p>
-                    <p className="timeline-text">{getStatusText(userPackage.status)}</p>
+                    <p className="timeline-date">Order Pending</p>
+                    <p className="timeline-text">Your package is being processed</p>
                   </div>
                 </li>
 
-                <li className="timeline-item">
+                <li className={`timeline-item ${userPackage.status === 'IN_TRANSIT' ? 'active' : userPackage.status === 'DELIVERED' ? 'completed' : ''}`}>
                   <div className="timeline-marker"></div>
                   <div className="timeline-content">
-                    <p className="timeline-date">Order Created</p>
-                    <p className="timeline-text">Your order has been received</p>
+                    <p className="timeline-date">In Transit</p>
+                    <p className="timeline-text">Your package is on the way</p>
+                  </div>
+                </li>
+
+                <li className={`timeline-item ${userPackage.status === 'DELIVERED' ? 'active' : ''}`}>
+                  <div className="timeline-marker"></div>
+                  <div className="timeline-content">
+                    <p className="timeline-date">Delivered</p>
+                    <p className="timeline-text">Your package has been delivered</p>
                   </div>
                 </li>
               </ul>

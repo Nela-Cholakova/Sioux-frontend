@@ -245,6 +245,11 @@
   border-color: #F96302;
 }
 
+.timeline-item.completed .timeline-marker {
+  background: #c8e6c9;
+  border-color: #81c784;
+}
+
 .timeline-content {
   padding: 0;
   text-align: left;
