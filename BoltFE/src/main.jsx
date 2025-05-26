@@ -10,6 +10,7 @@ import UserTracking from "./pages/userTrackingPage.jsx";
 import DriverPackagesInfo from "./pages/driverPackagesInfoPage.jsx";
 import UserRequestPackageOrder from "./pages/userRequestPackageOrderPage.jsx";
 import LoginPage from "./pages/loginPage.jsx";
+import UnionPage from "./pages/unionPage.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -23,6 +24,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
           <Route path="/user/packages" element={<DriverPackagesInfo />} />
           <Route path="/user/request-package" element={<UserRequestPackageOrder />} />
           <Route path="/admin" element={<AdminPage />} />
+          <Route path="/union" element={<UnionPage />}/>
         </Route>
       </Routes>
     </BrowserRouter>
