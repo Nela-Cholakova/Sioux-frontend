@@ -12,16 +12,22 @@ import DriverPackagesInfo from "./pages/driverPackagesInfoPage.jsx";
 import UserRequestPackageOrder from "./pages/userRequestPackageOrderPage.jsx";
 import LoginPage from "./pages/loginPage.jsx";
 import LogoutPage from "./pages/logoutPage.jsx"; 
+import PlainLayout from './components/PlainLayout';
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<App />}>
-            <Route index element={<LoginPage />} />
+          {/* Routes with no Header/Footer (login, logout) */}
+          <Route element={<PlainLayout />}>
+            <Route path="/" element={<LoginPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/logout" element={<LogoutPage />} />
+          </Route>
+
+          {/* Routes with full layout */}
+          <Route element={<App />}>
             <Route path="/track-orders" element={<UserHomePage />} />
             <Route path="/user/tracking/:id" element={<UserTracking />} />
             <Route path="/user/packages" element={<DriverPackagesInfo />} />

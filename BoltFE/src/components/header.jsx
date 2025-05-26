@@ -6,15 +6,20 @@ import './css/header.css';
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const { userRole, logout } = useAuth(); 
+  const { userRole, logout, isReady} = useAuth(); 
+
 
   const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
   const closeMobileMenu = () => setMobileMenuOpen(false);
   const isActive = (path) => location.pathname === path;
 
   const renderLinks = () => {
+    if (!isReady) {
+      return null;
+    }
+    
     switch (userRole) {
-      case 'ADMIN':
+      case 'MANAGER':
         return (
           <>
             <li><Link to="/admin" onClick={closeMobileMenu}>Manager Overview</Link></li>

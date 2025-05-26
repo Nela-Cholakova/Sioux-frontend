@@ -34,7 +34,7 @@ const isLoggedIn = () => !!localStorage.getItem('token');
 // decoder
 const getDecodedToken = () => {
   const token = localStorage.getItem('token');
-  if (!token || token.split('.').length !== 3) return null; // validate JWT format
+  if (!token || token.split('.').length !== 3) return null; 
 
   try {
     return jwtDecode(token);

@@ -5,6 +5,7 @@ const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [userRole, setUserRole] = useState(null);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     if (authService.isLoggedIn()) {
@@ -15,6 +16,7 @@ export const AuthProvider = ({ children }) => {
       }
       setUserRole(role);
     }
+    setIsReady(true);
   }, []);
 
   const login = async (email, password) => {
@@ -33,7 +35,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ userRole, login, logout }}>
+    <AuthContext.Provider value={{ userRole, login, logout, isReady }}>
       {children}
     </AuthContext.Provider>
   );

@@ -18,7 +18,7 @@ function LoginPage() {
         case 'EMPLOYEE':
           navigate('/track-orders');
           break;
-        case 'ADMIN':
+        case 'MANAGER':
           navigate('/admin');
           break;
         case 'DRIVER':
