@@ -4,34 +4,36 @@ import OrderListItem from "../components/orderListItem";
 import { getUserPackages } from "../api/packageServices";
 import "../pages/css/userHomeComponent.css";
 import authService from "../api/authService";
+ 
 
 const UserHomePage = () => {
   const [userPackages, setUserPackages] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loggedInUserId, setLoggedInUserId] = useState(null);
 
+
   useEffect(() => {
-  const fetchData = async () => {
-    const decodedToken = authService.getDecodedToken();
+    const fetchData = async () => {
+      const decodedToken = authService.getDecodedToken();
 
-    if (decodedToken?.id != null) {
-      const id = decodedToken.id;
-      setLoggedInUserId(id);
+      if (decodedToken?.id != null) {
+        const id = decodedToken.id;
+        setLoggedInUserId(id);
 
-      const result = await getUserPackages(id);
-      if (result) {
-        setUserPackages(result);
+        const result = await getUserPackages(id);
+        if (result) {
+          setUserPackages(result);
+        } else {
+          console.error("Failed to fetch packages or no data returned");
+        }
       } else {
-        console.error("Failed to fetch packages or no data returned");
+        console.error("User ID not found in token");
       }
-    } else {
-      console.error("User ID not found in token");
-    }
 
-    setLoading(false);
-  };
+      setLoading(false);
+    };
 
-  fetchData();
+    fetchData();
   }, []);
 
 

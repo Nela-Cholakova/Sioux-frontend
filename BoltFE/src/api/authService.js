@@ -8,9 +8,9 @@ const api = axios.create({
 });
 
 // login and store JWT
-const login = async (username, password) => {
+const login = async (email, password) => {
   try {
-    const response = await api.post('/login', { name: username, password });
+    const response = await api.post('/login', { email, password });
     localStorage.setItem('token', response.data.token);
     return response.data;
   } catch (error) {

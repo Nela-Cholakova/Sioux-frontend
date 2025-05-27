@@ -12,8 +12,10 @@ import DriverPackagesInfo from "./pages/driverPackagesInfoPage.jsx";
 import UserRequestPackageOrder from "./pages/userRequestPackageOrderPage.jsx";
 import LoginPage from "./pages/loginPage.jsx";
 import UnionPage from "./pages/unionPage.jsx";
-import LogoutPage from "./pages/logoutPage.jsx"; 
+import LogoutPage from "./pages/logoutPage.jsx";
 import PlainLayout from './components/PlainLayout';
+import Statistics from './pages/AdminDashboard.jsx'
+import ProtectedRoute from "./components/Protection.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -29,12 +31,42 @@ ReactDOM.createRoot(document.getElementById("root")).render(
 
           {/* Routes with full layout */}
           <Route element={<App />}>
-            <Route path="/track-orders" element={<UserHomePage />} />
-            <Route path="/user/tracking/:id" element={<UserTracking />} />
-            <Route path="/user/packages" element={<DriverPackagesInfo />} />
-            <Route path="/user/request-package" element={<UserRequestPackageOrder />} />
-            <Route path="/admin" element={<AdminPage />} />
-            <Route path="/union" element={<UnionPage />}/>
+
+            {/* EMPLOYEE routes */}
+            <Route
+              path="/track-orders"
+              element={<ProtectedRoute element={UserHomePage} allowedRoles={["EMPLOYEE"]} />}
+            />
+            <Route
+              path="/user/tracking/:id"
+              element={<ProtectedRoute element={UserTracking} allowedRoles={["EMPLOYEE"]} />}
+            />
+            <Route
+              path="/user/request-package"
+              element={<ProtectedRoute element={UserRequestPackageOrder} allowedRoles={["EMPLOYEE"]} />}
+            />
+
+            {/* DRIVER routes */}
+            <Route
+              path="/user/packages"
+              element={<ProtectedRoute element={DriverPackagesInfo} allowedRoles={["DRIVER"]} />}
+            />
+
+            {/* MANAGER routes */}
+            <Route
+              path="/admin"
+              element={<ProtectedRoute element={AdminPage} allowedRoles={["MANAGER"]} />}
+            />
+            <Route
+              path="/statistics"
+              element={<ProtectedRoute element={Statistics} allowedRoles={["MANAGER"]} />}
+            />
+
+            {/* UNION (shared/manager) */}
+            <Route
+              path="/union"
+              element={<ProtectedRoute element={UnionPage} allowedRoles={["MANAGER", "DRIVER"]} />}
+            />
           </Route>
         </Routes>
       </BrowserRouter>

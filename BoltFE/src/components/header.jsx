@@ -23,6 +23,7 @@ const Header = () => {
         return (
           <>
             <li><Link to="/union" onClick={closeMobileMenu}>Manager Overview</Link></li>
+            <li><Link to="/statistics" onClick={closeMobileMenu}>Statistics</Link></li>
             <li><Link to="/logout" onClick={closeMobileMenu}>Logout</Link></li>
           </>
         );

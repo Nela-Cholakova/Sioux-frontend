@@ -176,7 +176,7 @@ export default function AdminDashboardPage() {
       <PerformanceChart data={performanceData} loading={loading} dateRange={dateRange} />
       <OnTimeBarChart data={labData} loading={loading} dateRange={dateRange} />
       <DelayHeatmapTable data={delayData} loading={loading} dateRange={dateRange} />
-      <IssueLogTable data={issueData} loading={loading} dateRange={dateRange} onAddNew={() => alert("Add new issue")}/>
+      <IssueLogTable data={issueData} loading={loading} dateRange={dateRange} onAddNew={() => alert("Add new issue")} />
     </div>
   );
 }
