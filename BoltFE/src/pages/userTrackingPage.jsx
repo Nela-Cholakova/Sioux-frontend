@@ -106,13 +106,25 @@ const { id: packageId } = useParams();
                 </div>
 
                 <div className="info-row">
-                  <span className="info-label">Address:</span>
-                  <span className="info-value">{userPackage.deliveryAddress || 'N/A'}</span>
+                  <span className="info-label">Delivery Lab:</span>
+                  <span className="info-value">{userPackage.deliveryLab?.name || 'N/A'}</span>
+                </div>
+
+                <div className="info-row">
+                  <span className="info-label">Lab Address:</span>
+                  <span className="info-value">{userPackage.deliveryLab?.address || 'N/A'}</span>
                 </div>
 
                 <div className="info-row">
                   <span className="info-label">Weight:</span>
                   <span className="info-value">{userPackage.weight || 0} kg</span>
+                </div>
+
+                <div className="info-row">
+                  <span className="info-label">Created:</span>
+                  <span className="info-value">
+                    {userPackage.createdAt ? new Date(userPackage.createdAt).toLocaleDateString() : 'N/A'}
+                  </span>
                 </div>
               </div>
             </div>

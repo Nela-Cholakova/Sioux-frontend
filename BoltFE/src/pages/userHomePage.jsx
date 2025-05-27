@@ -4,13 +4,11 @@ import OrderListItem from "../components/orderListItem";
 import { getUserPackages } from "../api/packageServices";
 import "../pages/css/userHomeComponent.css";
 import authService from "../api/authService";
- 
 
 const UserHomePage = () => {
   const [userPackages, setUserPackages] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loggedInUserId, setLoggedInUserId] = useState(null);
-
 
   useEffect(() => {
     const fetchData = async () => {
@@ -35,7 +33,6 @@ const UserHomePage = () => {
 
     fetchData();
   }, []);
-
 
   const combinedOrders = [
     ...(userPackages?.sentPackages || []),
@@ -64,13 +61,16 @@ const UserHomePage = () => {
                 const isSentPackage = userPackages.sentPackages.some(pkg => pkg.id === order.id);
                 const senderId = isSentPackage ? loggedInUserId : order.senderId;
 
+                // Use the correct field from getUserPackages API response
+                const deliveryLocation = order.deliveryLabAddress || 'Unknown Location';
+
                 return (
                   <OrderListItem
                     key={order.id}
-                    item={order.deliveryAddress}
+                    item={deliveryLocation}
                     status={order.status || "-"}
                     orderId={order.id}
-                    senderId={senderId}  // Use the determined senderId
+                    senderId={senderId}
                     loggedInUserId={loggedInUserId}
                   />
                 );

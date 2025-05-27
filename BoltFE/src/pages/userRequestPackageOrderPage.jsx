@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import './css/userRequestPackageOrderPage.css';
+import AddressDropDown from '../components/addressDropdown';
+import packageService from '../api/packageService'; // Import the package API
 
 function UserRequestPackageOrder() {
     const [formData, setFormData] = useState({
-        senderId: '',
-        receiverId: '',
+        // senderId: '',
+        receiverEmail: '',
         deliveryAddress: '',
+        labId: '',
         weight: ''
     });
     const [submissionStatus, setSubmissionStatus] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
-
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -20,35 +22,60 @@ function UserRequestPackageOrder() {
         }));
     };
 
+    const handleLabSelect = (lab) => {
+        setFormData(prev => ({
+            ...prev,
+            deliveryAddress: lab.name,
+            labId: lab.id
+        }));
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setIsSubmitting(true);
+        setSubmissionStatus(null);
 
         try {
-            // Convert weight to number
-            const requestData = {
-                ...formData,
-                senderId: Number(formData.senderId),
-                receiverId: Number(formData.receiverId),
-                weight: Number(formData.weight)
+            // Prepare the package data to match backend format exactly
+            const packageData = {
+                receiverEmail: formData.receiverEmail,
+                labId: formData.labId, // This will be converted to deliveryAddressId in the service
+                weight: formData.weight // This will be converted to number in the service
             };
 
-            // In a real app, you would call your API here
-            // await pickupAPI.createPickupRequest(requestData);
+            console.log('=== Form Submission Debug ===');
+            console.log('Form data:', formData);
+            console.log('Package data being sent to service:', packageData);
+            console.log('Expected backend format should be:');
+            console.log({
+                senderId: "from token",
+                receiverEmail: packageData.receiverEmail,
+                deliveryAddressId: Number(packageData.labId),
+                weight: Number(packageData.weight)
+            });
 
-            // Simulate API call delay
-            await new Promise(resolve => setTimeout(resolve, 1000));
-
+            // Call the actual API to create the package
+            const response = await packageService.createPackage(packageData);
+            
+            console.log('Package created successfully:', response);
             setSubmissionStatus('success');
+            
+            // Reset form after successful submission
             setFormData({
-                senderId: '',
-                receiverId: '',
+                receiverEmail: '',
                 deliveryAddress: '',
+                labId: '',
                 weight: ''
             });
         } catch (error) {
             console.error('Error submitting pickup request:', error);
             setSubmissionStatus('error');
+            
+            // Log more details about the error for debugging
+            if (error.response) {
+                console.error('API Error Response:', error.response.data);
+                console.error('API Error Status:', error.response.status);
+            }
         } finally {
             setIsSubmitting(false);
         }
@@ -81,42 +108,23 @@ function UserRequestPackageOrder() {
                     <div className="form-section">
                         <h2>Package Information</h2>
                         <div className="form-group">
-                            <label htmlFor="senderId">Sender ID</label>
+                            <label htmlFor="receiverEmail">Receiver Email</label>
                             <input
-                                type="number"
-                                id="senderId"
-                                name="senderId"
-                                value={formData.senderId}
+                                type="email"
+                                id="receiverEmail"
+                                name="receiverEmail"
+                                value={formData.receiverEmail}
                                 onChange={handleChange}
                                 required
-                                min="1"
-                                placeholder="Your user ID"
+                                placeholder="Receiver's user Email"
                             />
                         </div>
                         <div className="form-group">
-                            <label htmlFor="receiverId">Receiver ID</label>
-                            <input
-                                type="number"
-                                id="receiverId"
-                                name="receiverId"
-                                value={formData.receiverId}
-                                onChange={handleChange}
-                                required
-                                min="1"
-                                placeholder="Receiver's user ID"
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label htmlFor="deliveryAddress">Delivery Address</label>
-                            <textarea
-                                id="deliveryAddress"
-                                name="deliveryAddress"
-                                value={formData.deliveryAddress}
-                                onChange={handleChange}
-                                required
-                                rows="3"
-                                placeholder="Full delivery address"
-                            />
+                            <label htmlFor="deliveryAddress">Delivery Lab</label>
+                            <AddressDropDown onLabSelect={handleLabSelect} />
+                            {formData.deliveryAddress && (
+                                <p className="selected-lab">Selected: {formData.deliveryAddress}</p>
+                            )}
                         </div>
                         <div className="form-group">
                             <label htmlFor="weight">Weight (kg)</label>
@@ -137,7 +145,7 @@ function UserRequestPackageOrder() {
                     <button
                         type="submit"
                         className="submit-button"
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || !formData.labId}
                     >
                         {isSubmitting ? 'Submitting...' : 'Request Pickup'}
                     </button>
