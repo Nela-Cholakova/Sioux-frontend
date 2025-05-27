@@ -1,0 +1,110 @@
+.issue-log-table {
+  background-color: white;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+
+.issue-log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.issue-log-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.issue-log-add-button {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  background-color: #3B82F6;
+  color: white;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  border: none;
+}
+
+.issue-log-add-button:hover {
+  background-color: #2563eb;
+}
+
+.issue-log-table-content {
+  min-width: 100%;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+}
+
+.issue-log-table-content thead {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.issue-log-table-content th,
+.issue-log-table-content td {
+  padding: 0.5rem 1rem;
+  text-align: left;
+}
+
+.issue-log-table-content tr {
+  border-top: 1px solid #e5e7eb;
+}
+
+.issue-notes {
+  color: #4b5563;
+}
+
+.issue-status {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.resolved {
+  color: #047857;
+}
+
+.unresolved {
+  color: #b91c1c;
+}
+
+.issue-log-skeleton {
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: #6b7280;
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 1rem;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.chart-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.last-updated {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
