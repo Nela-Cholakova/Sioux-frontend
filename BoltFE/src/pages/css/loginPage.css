@@ -2,9 +2,40 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 70vh;
-  background-color: #f5f7f9;
+  min-height: 100vh;
   padding: 20px;
+  background-image: url('/login.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/login.png');
+  background-size: cover;
+  background-position: center;
+  filter: blur(15px);
+  transform: scale(1.1);
+  z-index: -2;
+}
+
+.login-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(circle at center, 
+      transparent 200px,
+      rgba(0,0,0,0.1) 300px,
+      rgba(0,0,0,0.3) 500px,
+      rgba(0,0,0,0.6) 100%
+    );
+  z-index: -1;
 }
 
 .login-container {
@@ -14,6 +45,8 @@
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   padding: 30px;
+  position: relative;
+  z-index: 1;
 }
 
 .logo-container {
@@ -123,6 +156,11 @@
 
 /* Media query for responsive design */
 @media (max-width: 480px) {
+  .login-page {
+    background-position: 40% center;
+    padding:  10px;
+  }
+
   .login-container {
     padding: 20px;
   }
