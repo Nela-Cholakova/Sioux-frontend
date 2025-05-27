@@ -19,10 +19,10 @@ function LoginPage() {
           navigate('/track-orders');
           break;
         case 'MANAGER':
-          navigate('/admin');
+          navigate('/union');
           break;
         case 'DRIVER':
-          navigate('/user/packages');
+          navigate('/union');
           break;
         default:
           break;

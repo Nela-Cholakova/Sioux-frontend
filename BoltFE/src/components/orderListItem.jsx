@@ -3,12 +3,23 @@ import { Link } from "react-router-dom";
 import "../pages/css/userHomeComponent.css";
 
 const OrderListItem = ({ 
-  name = "0", 
   item = "List item", 
   status = "Pending", 
   orderId,
-  weight
+  weight,
+  senderId,
+  loggedInUserId
 }) => {
+
+  // Convert IDs to numbers for comparison
+  const senderIdNum = Number(senderId);
+  const loggedInUserIdNum = Number(loggedInUserId);
+
+  const isSender = senderIdNum === loggedInUserIdNum;
+  const avatarLabel = isSender ? "S" : "R";
+  const avatarClass = isSender ? "avatar avatar-send" : "avatar avatar-receive";
+
+
   // Map status to appropriate class name
   const getStatusClass = (status) => {
     if (!status) return "";
@@ -26,7 +37,7 @@ const OrderListItem = ({
   return (
     <Link to={trackingLink} className="order-list-item">
       <div className="order-left">
-        <div className="avatar">{name}</div>
+        <div className={avatarClass}>{avatarLabel}</div>
         <div className="item-details">
           <span>{item}</span>
           {weight && <small className="package-weight">{weight}</small>}

@@ -2,24 +2,38 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import OrderListItem from "../components/orderListItem";
 import { getUserPackages } from "../api/packageServices";
-import "../pages/css/userHomeComponent.css"
+import "../pages/css/userHomeComponent.css";
+import authService from "../api/authService";
 
 const UserHomePage = () => {
-  const userId = 5; // TODO: store userId upon logging in instead of hardcoding.
   const [userPackages, setUserPackages] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loggedInUserId, setLoggedInUserId] = useState(null);
 
   useEffect(() => {
-    async function fetchPackages() {
-      const result = await getUserPackages(userId);
+  const fetchData = async () => {
+    const decodedToken = authService.getDecodedToken();
+
+    if (decodedToken?.id != null) {
+      const id = decodedToken.id;
+      setLoggedInUserId(id);
+
+      const result = await getUserPackages(id);
       if (result) {
         setUserPackages(result);
+      } else {
+        console.error("Failed to fetch packages or no data returned");
       }
-      setLoading(false);
+    } else {
+      console.error("User ID not found in token");
     }
 
-    fetchPackages();
-  }, [userId]);
+    setLoading(false);
+  };
+
+  fetchData();
+  }, []);
+
 
   const combinedOrders = [
     ...(userPackages?.sentPackages || []),
@@ -43,15 +57,22 @@ const UserHomePage = () => {
 
           <div className="order-list">
             {combinedOrders.length > 0 ? (
-              combinedOrders.map((order) => (
-                <OrderListItem
-                  key={order.id}
-                  name={order.receiver?.name?.charAt(0) || "?"}
-                  item={order.deliveryAddress}
-                  status={order.status || "-"}
-                  orderId={order.id}
-                />
-              ))
+              combinedOrders.map((order) => {
+                // For sent packages, the sender is the logged-in user
+                const isSentPackage = userPackages.sentPackages.some(pkg => pkg.id === order.id);
+                const senderId = isSentPackage ? loggedInUserId : order.senderId;
+
+                return (
+                  <OrderListItem
+                    key={order.id}
+                    item={order.deliveryAddress}
+                    status={order.status || "-"}
+                    orderId={order.id}
+                    senderId={senderId}  // Use the determined senderId
+                    loggedInUserId={loggedInUserId}
+                  />
+                );
+              })
             ) : (
               <div className="no-orders">No orders found.</div>
             )}

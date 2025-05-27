@@ -22,7 +22,7 @@ const Header = () => {
       case 'MANAGER':
         return (
           <>
-            <li><Link to="/admin" onClick={closeMobileMenu}>Manager Overview</Link></li>
+            <li><Link to="/union" onClick={closeMobileMenu}>Manager Overview</Link></li>
             <li><Link to="/logout" onClick={closeMobileMenu}>Logout</Link></li>
           </>
         );
@@ -36,7 +36,7 @@ const Header = () => {
       case 'DRIVER':
         return (
           <>
-            <li><Link to="/user/packages" onClick={closeMobileMenu}>My Packages</Link></li>
+            <li><Link to="/union" onClick={closeMobileMenu}>My Packages</Link></li>
             <li><Link to="/logout" onClick={closeMobileMenu}>Logout</Link></li>
           </>
         );

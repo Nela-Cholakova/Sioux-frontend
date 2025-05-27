@@ -37,7 +37,8 @@ const getDecodedToken = () => {
   if (!token || token.split('.').length !== 3) return null; 
 
   try {
-    return jwtDecode(token);
+    const decoded = jwtDecode(token);
+    return decoded;
   } catch (err) {
     console.error("Invalid token", err);
     return null;

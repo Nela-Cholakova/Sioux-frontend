@@ -188,3 +188,11 @@
   font-size: 12px;
   color: #666;
 }
+
+.avatar-send {
+  background-color: #5C98A7; /* Blueish */
+}
+
+.avatar-receive {
+  background-color: #F96302; /* Orange */
+}
