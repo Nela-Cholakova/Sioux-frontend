@@ -37,6 +37,11 @@ const DeliveryCard = ({ package: pkg, status }) => {
           <span className="info-label">Weight:</span>
           <span className="info-value">{pkg?.weight} kg</span>
         </div>
+        <img
+            src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${window.location.origin}/union?packageId=${encodeURIComponent(pkg?.id)}`}
+            alt="QR Code"
+            className="info-qr"
+        />
       </div>
 
       <div className="package-actions">

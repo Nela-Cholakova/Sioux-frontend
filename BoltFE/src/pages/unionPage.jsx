@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import DeliveryItem from "../components/deliveryItem";
 import DeliveryCard from "../components/deliveryCard";
 import deliveryAPI from "../api/deliveryAPI";
@@ -14,9 +15,9 @@ const UnionPage = () => {
     const [user, setUser] = useState(null);
     const [selectedLab, setSelectedLab] = useState(null);
     const [error, setError] = useState(null);
+    const location = useLocation();
 
     useEffect(() => {
-        // Get user info from token
         const decodedToken = authService.getDecodedToken();
         if (decodedToken) {
             setUser({
@@ -26,36 +27,80 @@ const UnionPage = () => {
         }
     }, []);
 
+    const loadDeliveries = async () => {
+        if (!user) return;
+
+        try {
+            let data = [];
+            if (user.role === "MANAGER") {
+                data = await deliveryAPI.getAllDeliveries();
+            } else if (user.role === "DRIVER") {
+                data = await deliveryAPI.getDriverDeliveries(user.id);
+            }
+
+            const formattedData = data.map(delivery => ({
+                ...delivery,
+                status: deliveryAPI.mapStatus(delivery.status)
+            }));
+
+            setDeliveries(formattedData);
+            setFilteredDeliveries(formattedData);
+        } catch (error) {
+            console.error("Failed to load deliveries:", error);
+            setError("Failed to load deliveries. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const loadDeliveries = async () => {
-            if (!user) return;
+        loadDeliveries();
+    }, [user]);
 
-            try {
-                let data = [];
+    useEffect(() => {
+        const handlePackageIdParam = async () => {
+            const queryParams = new URLSearchParams(location.search);
+            const packageId = queryParams.get('packageId');
 
-                if (user.role === "MANAGER") {
-                    data = await deliveryAPI.getAllDeliveries();
-                } else if (user.role === "DRIVER") {
-                    data = await deliveryAPI.getDriverDeliveries(user.id);
+            if (packageId) {
+                try {
+                    setLoading(true);
+
+                    const deliveryWithPackage = deliveries.find(d =>
+                        d.packages?.some(p => p.id.toString() === packageId)
+                    );
+
+                    if (deliveryWithPackage) {
+                        const targetPackage = deliveryWithPackage.packages.find(p => p.id.toString() === packageId);
+
+                        if (targetPackage) {
+                            await deliveryAPI.updatePackageStatus(
+                                packageId,
+                                targetPackage.status,
+                                true // set reverse = true
+                            );
+                            // await loadDeliveries();
+                        } else {
+                            setError(`Package ${packageId} not found in delivery.`);
+                        }
+                    } else {
+                        setError(`Package ${packageId} not found in current deliveries.`);
+                    }
+                } catch (error) {
+                    console.error("Failed to reverse package status:", error);
+                    setError("Failed to reverse package status. Please try again.");
+                } finally {
+                    setLoading(false);
                 }
-
-                const formattedData = data.map(delivery => ({
-                    ...delivery,
-                    status: deliveryAPI.mapStatus(delivery.status)
-                }));
-
-                setDeliveries(formattedData);
-                setFilteredDeliveries(formattedData);
-            } catch (error) {
-                console.error("Failed to load deliveries:", error);
-                setError("Failed to load deliveries. Please try again.");
-            } finally {
-                setLoading(false);
             }
         };
 
-        loadDeliveries();
-    }, [user]);
+        if (deliveries.length > 0) {
+            handlePackageIdParam();
+        }
+    }, [location.search, deliveries, loadDeliveries]);
+
+
 
     // Handle search submission
     const handleSearch = async (searchTerm) => {
