@@ -14,7 +14,7 @@ import LoginPage from "./pages/loginPage.jsx";
 import UnionPage from "./pages/unionPage.jsx";
 import LogoutPage from "./pages/logoutPage.jsx";
 import PlainLayout from './components/PlainLayout';
-import Statistics from './pages/AdminDashboard.jsx'
+import Dashboard from './pages/AdminDashboard.jsx'
 import ProtectedRoute from "./components/Protection.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -59,7 +59,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
             />
             <Route
               path="/statistics"
-              element={<ProtectedRoute element={Statistics} allowedRoles={["MANAGER"]} />}
+              element={<ProtectedRoute element={Dashboard} allowedRoles={["MANAGER"]} />}
             />
 
             {/* UNION (shared/manager) */}
