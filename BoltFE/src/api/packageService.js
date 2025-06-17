@@ -30,6 +30,19 @@ api.interceptors.request.use(
         return config;
     },
     (error) => Promise.reject(error)
+
+// Request interceptor: Add auth token if available
+api.interceptors.request.use(
+  (config) => {
+    const token = authService.getToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
 );
 
 // Response interceptor: Log meaningful errors
@@ -58,6 +71,9 @@ api.interceptors.response.use(
           const decodedToken = JSON.parse(atob(token.split('.')[1]));
           console.log('Decoded token:', decodedToken);
         }
+
+      if (error.response.status === 401) {
+        // Optional: trigger logout or redirect to login
       }
     }
     return Promise.reject(error);
@@ -112,6 +128,27 @@ const createPackage = async (packageData) => {
         }
         throw error;
     }
+}
+
+// Create a new package
+const createPackage = async (packageData) => {
+  try {
+    const decodedToken = authService.getDecodedToken();
+    const backendPackageData = {
+      senderId: decodedToken?.id,
+      receiverEmail: packageData.receiverEmail,
+      deliveryAddressId: Number(packageData.labId),
+      weight: Number(packageData.weight),
+    };
+    const response = await api.post("/packages/request", backendPackageData);
+    return response.data;
+  } catch (error) {
+    if (error.response?.status === 401) {
+      console.error("Unauthorized: Check authentication or permissions.");
+    }
+    console.error("Error creating package:", error.message);
+    throw error;
+  }
 };
 
 // Update a package
