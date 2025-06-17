@@ -1,0 +1,10 @@
+.filter-container {
+  margin: 1rem auto;
+  width: fit-content;
+  text-align: center;
+}
+
+.filter-container select {
+  padding: 0.5rem;
+  margin-left: 0.5rem;
+}
