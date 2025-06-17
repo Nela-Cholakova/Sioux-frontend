@@ -1,18 +1,37 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './css/userRequestPackageOrderPage.css';
 import AddressDropDown from '../components/addressDropdown';
-import packageService from '../api/packageService'; // Import the package API
+import packageService from '../api/packageService';
+import authService from '../api/authService';
 
 function UserRequestPackageOrder() {
+    // Remove senderEmail from formData since it's handled in the background
     const [formData, setFormData] = useState({
-        // senderId: '',
         receiverEmail: '',
-        deliveryAddress: '',
-        labId: '',
+        sendingLabId: '',
+        sendingLabName: '',
+        deliveryLabId: '',
+        deliveryLabName: '',
         weight: ''
     });
     const [submissionStatus, setSubmissionStatus] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const handleSendingLabSelect = (lab) => {
+        setFormData(prev => ({
+            ...prev,
+            sendingLabId: lab.id,
+            sendingLabName: lab.name
+        }));
+    };
+
+    const handleDeliveryLabSelect = (lab) => {
+        setFormData(prev => ({
+            ...prev,
+            deliveryLabId: lab.id,
+            deliveryLabName: lab.name
+        }));
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -22,64 +41,57 @@ function UserRequestPackageOrder() {
         }));
     };
 
-    const handleLabSelect = (lab) => {
-        setFormData(prev => ({
-            ...prev,
-            deliveryAddress: lab.name,
-            labId: lab.id
-        }));
-    };
+   const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmissionStatus(null);
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-        setSubmissionStatus(null);
+    if (!formData.receiverEmail ||
+        !formData.sendingLabId ||
+        !formData.deliveryLabId ||
+        !formData.weight
+    ) {
+        setSubmissionStatus('error');
+        setIsSubmitting(false);
+        alert('Please fill in all fields.');
+        return;
+    }
 
-        try {
-            // Prepare the package data to match backend format exactly
-            const packageData = {
-                receiverEmail: formData.receiverEmail,
-                labId: formData.labId, // This will be converted to deliveryAddressId in the service
-                weight: formData.weight // This will be converted to number in the service
-            };
-
-            console.log('=== Form Submission Debug ===');
-            console.log('Form data:', formData);
-            console.log('Package data being sent to service:', packageData);
-            console.log('Expected backend format should be:');
-            console.log({
-                senderId: "from token",
-                receiverEmail: packageData.receiverEmail,
-                deliveryAddressId: Number(packageData.labId),
-                weight: Number(packageData.weight)
-            });
-
-            // Call the actual API to create the package
-            const response = await packageService.createPackage(packageData);
-            
-            console.log('Package created successfully:', response);
-            setSubmissionStatus('success');
-            
-            // Reset form after successful submission
-            setFormData({
-                receiverEmail: '',
-                deliveryAddress: '',
-                labId: '',
-                weight: ''
-            });
-        } catch (error) {
-            console.error('Error submitting pickup request:', error);
-            setSubmissionStatus('error');
-            
-            // Log more details about the error for debugging
-            if (error.response) {
-                console.error('API Error Response:', error.response.data);
-                console.error('API Error Status:', error.response.status);
-            }
-        } finally {
-            setIsSubmitting(false);
+    try {
+        // Get current user's ID from token
+        const decodedToken = authService.getDecodedToken();
+        if (!decodedToken?.id) {
+            throw new Error('Unable to get user information. Please login again.');
         }
-    };
+
+        const packageData = {
+            senderId: decodedToken.id, // Changed from senderEmail to senderId
+            receiverEmail: formData.receiverEmail,
+            sendingLabId: Number(formData.sendingLabId),
+            deliveryAddressId: Number(formData.deliveryLabId),
+            weight: Number(formData.weight)
+        };
+
+        console.log('Submitting package data:', packageData); // Debug log
+
+        await packageService.createPackage(packageData);
+        setSubmissionStatus('success');
+        setFormData({
+            receiverEmail: '',
+            sendingLabId: '',
+            sendingLabName: '',
+            deliveryLabId: '',
+            deliveryLabName: '',
+            weight: ''
+        });
+    } catch (error) {
+        console.error('Error submitting pickup request:', error);
+        setSubmissionStatus('error');
+        alert(error.message || 'Failed to create package. Please try again.');
+    } finally {
+        setIsSubmitting(false);
+    }
+};
 
     return (
         <div className="request-package-page">
@@ -120,10 +132,17 @@ function UserRequestPackageOrder() {
                             />
                         </div>
                         <div className="form-group">
-                            <label htmlFor="deliveryAddress">Delivery Lab</label>
-                            <AddressDropDown onLabSelect={handleLabSelect} />
-                            {formData.deliveryAddress && (
-                                <p className="selected-lab">Selected: {formData.deliveryAddress}</p>
+                            <label htmlFor="sendingLabId">Sending Lab</label>
+                            <AddressDropDown onLabSelect={handleSendingLabSelect} />
+                            {formData.sendingLabName && (
+                                <p className="selected-lab">Selected: {formData.sendingLabName}</p>
+                            )}
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="deliveryLabId">Delivery Lab</label>
+                            <AddressDropDown onLabSelect={handleDeliveryLabSelect} />
+                            {formData.deliveryLabName && (
+                                <p className="selected-lab">Selected: {formData.deliveryLabName}</p>
                             )}
                         </div>
                         <div className="form-group">
@@ -145,7 +164,13 @@ function UserRequestPackageOrder() {
                     <button
                         type="submit"
                         className="submit-button"
-                        disabled={isSubmitting || !formData.labId}
+                        disabled={
+                            isSubmitting ||
+                            !formData.receiverEmail ||
+                            !formData.sendingLabId ||
+                            !formData.deliveryLabId ||
+                            !formData.weight
+                        }
                     >
                         {isSubmitting ? 'Submitting...' : 'Request Pickup'}
                     </button>
