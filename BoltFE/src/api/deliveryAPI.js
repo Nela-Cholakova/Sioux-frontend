@@ -57,39 +57,6 @@ const deliveryAPI = {
       'CANCELLED': 'Cancelled'
     };
     return statusMap[backendStatus] || backendStatus;
-  },
-
-  updatePackageStatus: async function (packageId, currentDisplayStatus, reverse = false) {
-    const statusReverseMap = {
-      'Pending': 'PENDING',
-      'In Transit': 'IN_TRANSIT',
-      'Delivered': 'DELIVERED',
-      'Cancelled': 'CANCELLED'
-    };
-
-    const forwardFlow = {
-      'PENDING': 'IN_TRANSIT',
-      'IN_TRANSIT': 'DELIVERED',
-      'DELIVERED': 'DELIVERED',
-      'CANCELLED': 'CANCELLED'
-    };
-
-    const backwardFlow = {
-      'DELIVERED': 'IN_TRANSIT',
-      'IN_TRANSIT': 'PENDING',
-      'PENDING': 'PENDING',
-      'CANCELLED': 'CANCELLED'
-    };
-
-    const backendStatus = statusReverseMap[currentDisplayStatus] || currentDisplayStatus;
-    const newStatus = reverse ? backwardFlow[backendStatus] : forwardFlow[backendStatus];
-
-    console.log(packageId);
-    return axios.put(
-        `${API_URL}/packages/${packageId}`,
-        { status: newStatus },
-        this.getAuthHeaders()
-    );
   }
 };
 

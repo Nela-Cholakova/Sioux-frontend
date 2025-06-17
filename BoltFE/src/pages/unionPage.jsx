@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import DeliveryItem from "../components/deliveryItem";
 import DeliveryCard from "../components/deliveryCard";
 import deliveryAPI from "../api/deliveryAPI";
+import packageAPI from "../api/packageAPI";
 import authService from "../api/authService";
 import DropDownMenu from "../components/dropdownMenu";
 import SearchBar from "../components/searchBar";
@@ -42,7 +43,11 @@ const UnionPage = () => {
 
             const formattedData = data.map(delivery => ({
                 ...delivery,
-                status: deliveryAPI.mapStatus(delivery.status)
+                status: deliveryAPI.mapStatus(delivery.status),
+                packages: delivery.packages?.map(pkg => ({
+                    ...pkg,
+                    status: deliveryAPI.mapStatus(pkg.status)
+                })) || []
             }));
 
             setDeliveries(formattedData);
@@ -78,10 +83,11 @@ const UnionPage = () => {
                         const targetPackage = deliveryWithPackage.packages.find(p => p.id.toString() === packageId);
 
                         if (targetPackage) {
-                            await deliveryAPI.updatePackageStatus(
+                            // Fix: Change false to true for reverse operation
+                            await packageAPI.updatePackageStatus(
                                 packageId,
                                 targetPackage.status,
-                                true // reverse = true
+                                false // Changed from false to true for reverse
                             );
 
                             await loadDeliveries();
@@ -198,7 +204,7 @@ const UnionPage = () => {
                                         <DeliveryCard
                                             key={index}
                                             package={pkg}
-                                            status={delivery.status}
+                                            status={pkg.status}
                                         />
                                     ))}
                                 </div>

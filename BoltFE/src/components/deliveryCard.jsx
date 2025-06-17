@@ -11,27 +11,37 @@ const DeliveryCard = ({ package: pkg, status }) => {
     return "";
   };
 
+  const packageStatus = pkg?.status || status;
+
+  // Handle update status button click
+  const handleUpdateStatus = () => {
+    if (pkg?.id) {
+      // Get the current URL and add packageId parameter
+      const currentUrl = new URL(window.location);
+      currentUrl.searchParams.set('packageId', pkg.id);
+      
+      // Force a page refresh by changing window.location.href
+      window.location.href = currentUrl.toString();
+    }
+  };
+
   return (
     <div className="package-card">
       <div className="package-card-header">
         <span className="package-id">Package #{pkg?.id}</span>
-        <span className={`package-status ${getStatusClass(status)}`}>
-          {status}
+        <span className={`package-status ${getStatusClass(packageStatus)}`}>
+          {packageStatus}
         </span>
       </div>
 
       <div className="package-content">
         <div className="info-row">
-          <span className="info-label">From:</span>
-          <span className="info-value">{pkg?.sender?.name}</span>
-        </div>
-        <div className="info-row">
-          <span className="info-label">To:</span>
-          <span className="info-value">{pkg?.receiver?.name}</span>
+          <span className="info-label">Location:</span>
+          <span className="info-value">{pkg?.deliveryLab?.location || 'N/A'}</span>
         </div>
         <div className="info-row">
           <span className="info-label">Address:</span>
-          <span className="info-value">{pkg?.deliveryAddress}</span>
+          <span className="info-value">{pkg?.deliveryLab?.address || 'N/A'}</span>
         </div>
         <div className="info-row">
           <span className="info-label">Weight:</span>
@@ -45,7 +55,13 @@ const DeliveryCard = ({ package: pkg, status }) => {
       </div>
 
       <div className="package-actions">
-        <button className="action-button update-status">Update Status</button>
+        <button 
+          className="action-button update-status"
+          onClick={handleUpdateStatus}
+          disabled={!pkg?.id}
+        >
+          Update Status
+        </button>
       </div>
     </div>
   );

@@ -5,7 +5,6 @@ import packageService from '../api/packageService';
 import authService from '../api/authService';
 
 function UserRequestPackageOrder() {
-    // Remove senderEmail from formData since it's handled in the background
     const [formData, setFormData] = useState({
         receiverEmail: '',
         sendingLabId: '',
@@ -58,21 +57,20 @@ function UserRequestPackageOrder() {
     }
 
     try {
-        // Get current user's ID from token
         const decodedToken = authService.getDecodedToken();
         if (!decodedToken?.id) {
             throw new Error('Unable to get user information. Please login again.');
         }
 
         const packageData = {
-            senderId: decodedToken.id, // Changed from senderEmail to senderId
+            senderId: decodedToken.id,
             receiverEmail: formData.receiverEmail,
             sendingLabId: Number(formData.sendingLabId),
             deliveryAddressId: Number(formData.deliveryLabId),
             weight: Number(formData.weight)
         };
 
-        console.log('Submitting package data:', packageData); // Debug log
+        console.log('Submitting package data:', packageData);
 
         await packageService.createPackage(packageData);
         setSubmissionStatus('success');

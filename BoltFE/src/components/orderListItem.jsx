@@ -8,7 +8,8 @@ const OrderListItem = ({
   orderId,
   weight,
   senderId,
-  loggedInUserId
+  loggedInUserId,
+  packageData // Pass the entire package object
 }) => {
 
   // Convert IDs to numbers for comparison
@@ -16,9 +17,34 @@ const OrderListItem = ({
   const loggedInUserIdNum = Number(loggedInUserId);
 
   const isSender = senderIdNum === loggedInUserIdNum;
-  const avatarLabel = isSender ? "S" : "R";
+  const avatarLabel = isSender ? "Sender" : "Receiver";
   const avatarClass = isSender ? "avatar avatar-send" : "avatar avatar-receive";
 
+  let displayText = "";
+  
+  if (isSender) {
+    const receiverName = packageData?.receiver?.name || 
+                        packageData?.receiverName || 
+                        (packageData?.receiverId ? `User ${packageData.receiverId}` : "Unknown");
+    
+    const labAddress = packageData?.deliveryLab?.address || 
+                      packageData?.deliveryLabAddress || 
+                      packageData?.labAddress || 
+                      "Unknown Address";
+    
+    displayText = `To: ${receiverName} at ${labAddress}`;
+  } else {
+    const senderName = packageData?.sender?.name || 
+                      packageData?.senderName || 
+                      (packageData?.senderId ? `User ${packageData.senderId}` : "Unknown");
+    
+    const labAddress = packageData?.deliveryLab?.address || 
+                      packageData?.deliveryLabAddress || 
+                      packageData?.labAddress || 
+                      "Unknown Address";
+    
+    displayText = `From: ${senderName} at ${labAddress}`;
+  }
 
   // Map status to appropriate class name
   const getStatusClass = (status) => {
@@ -39,8 +65,8 @@ const OrderListItem = ({
       <div className="order-left">
         <div className={avatarClass}>{avatarLabel}</div>
         <div className="item-details">
-          <span>{item}</span>
-          {weight && <small className="package-weight">{weight}</small>}
+          <span>{displayText}</span>
+          {/* {weight && <small className="package-weight">{weight} kg</small>} */}
         </div>
       </div>
       <div className={`order-status ${getStatusClass(status)}`}>

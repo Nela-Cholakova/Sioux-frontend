@@ -2,11 +2,13 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import OrderListItem from "../components/orderListItem";
 import { getUserPackages } from "../api/packageServices";
+import packageService from "../api/packageService";
 import "../pages/css/userHomeComponent.css";
 import authService from "../api/authService";
 
 const UserHomePage = () => {
   const [userPackages, setUserPackages] = useState(null);
+  const [detailedPackages, setDetailedPackages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loggedInUserId, setLoggedInUserId] = useState(null);
 
@@ -20,7 +22,26 @@ const UserHomePage = () => {
 
         const result = await getUserPackages(id);
         if (result) {
+          console.log('getUserPackages result:', result);
           setUserPackages(result);
+
+          const allPackages = [
+            ...(result.sentPackages || []),
+            ...(result.receivedPackages || [])
+          ];
+
+          const detailedPackagesPromises = allPackages.map(async (pkg) => {
+            try {
+              const detailedPkg = await packageService.getPackage(pkg.id);
+              return detailedPkg;
+            } catch (error) {
+              console.error(`Failed to fetch detailed info for package ${pkg.id}:`, error);
+              return pkg;
+            }
+          });
+
+          const detailedPackagesData = await Promise.all(detailedPackagesPromises);
+          setDetailedPackages(detailedPackagesData);
         } else {
           console.error("Failed to fetch packages or no data returned");
         }
@@ -33,11 +54,6 @@ const UserHomePage = () => {
 
     fetchData();
   }, []);
-
-  const combinedOrders = [
-    ...(userPackages?.sentPackages || []),
-    ...(userPackages?.receivedPackages || [])
-  ];
 
   return (
     <div className="user-home-container">
@@ -55,23 +71,23 @@ const UserHomePage = () => {
           </div>
 
           <div className="order-list">
-            {combinedOrders.length > 0 ? (
-              combinedOrders.map((order) => {
-                // For sent packages, the sender is the logged-in user
-                const isSentPackage = userPackages.sentPackages.some(pkg => pkg.id === order.id);
+            {detailedPackages.length > 0 ? (
+              detailedPackages.map((order) => {
+                console.log('Detailed order structure:', order);
+                
+                const isSentPackage = userPackages?.sentPackages?.some(pkg => pkg.id === order.id) || false;
                 const senderId = isSentPackage ? loggedInUserId : order.senderId;
-
-                // Use the correct field from getUserPackages API response
-                const deliveryLocation = order.deliveryLabAddress || 'Unknown Location';
 
                 return (
                   <OrderListItem
                     key={order.id}
-                    item={deliveryLocation}
+                    item={order.deliveryLab?.name || order.deliveryLabName || "Unknown Location"}
                     status={order.status || "-"}
                     orderId={order.id}
+                    weight={order.weight}
                     senderId={senderId}
                     loggedInUserId={loggedInUserId}
+                    packageData={order}
                   />
                 );
               })

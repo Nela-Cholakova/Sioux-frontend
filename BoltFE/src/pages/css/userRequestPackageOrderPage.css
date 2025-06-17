@@ -79,6 +79,11 @@
     color: #555;
 }
 
+/* Move dropdown components to the right to align under labels */
+.form-group > div {
+    margin-left: 290px;
+}
+
 .form-group input,
 .form-group textarea {
     width: 100%;
@@ -86,6 +91,7 @@
     border: 1px solid #ddd;
     border-radius: 4px;
     box-sizing: border-box;
+    margin-left: 0; /* Reset margin for inputs */
 }
 
 .form-group input:focus,
@@ -161,5 +167,10 @@
     .submit-button {
         align-self: stretch;
         width: 100%;
+    }
+
+    /* Reduce margin on mobile */
+    .form-group > div {
+        margin-left: 50px;
     }
 }
