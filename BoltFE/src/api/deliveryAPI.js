@@ -59,7 +59,7 @@ const deliveryAPI = {
     return statusMap[backendStatus] || backendStatus;
   },
 
-  updatePackageStatus: async function (packageId, currentDisplayStatus, reverse = true) {
+  updatePackageStatus: async function (packageId, currentDisplayStatus, reverse = false) {
     const statusReverseMap = {
       'Pending': 'PENDING',
       'In Transit': 'IN_TRANSIT',
@@ -84,9 +84,10 @@ const deliveryAPI = {
     const backendStatus = statusReverseMap[currentDisplayStatus] || currentDisplayStatus;
     const newStatus = reverse ? backwardFlow[backendStatus] : forwardFlow[backendStatus];
 
+    console.log(packageId);
     return axios.put(
-        `${API_URL}/deliveries/status`,
-        { deliveryId: packageId, status: newStatus },
+        `${API_URL}/packages/${packageId}`,
+        { status: newStatus },
         this.getAuthHeaders()
     );
   }

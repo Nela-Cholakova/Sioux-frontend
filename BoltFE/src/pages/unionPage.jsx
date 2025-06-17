@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import DeliveryItem from "../components/deliveryItem";
 import DeliveryCard from "../components/deliveryCard";
@@ -16,6 +16,8 @@ const UnionPage = () => {
     const [selectedLab, setSelectedLab] = useState(null);
     const [error, setError] = useState(null);
     const location = useLocation();
+
+    const hasUpdatedPackage = useRef(false); // <- prevents repeated updates
 
     useEffect(() => {
         const decodedToken = authService.getDecodedToken();
@@ -62,7 +64,9 @@ const UnionPage = () => {
             const queryParams = new URLSearchParams(location.search);
             const packageId = queryParams.get('packageId');
 
-            if (packageId) {
+            if (packageId && !hasUpdatedPackage.current) {
+                hasUpdatedPackage.current = true;
+
                 try {
                     setLoading(true);
 
@@ -77,9 +81,13 @@ const UnionPage = () => {
                             await deliveryAPI.updatePackageStatus(
                                 packageId,
                                 targetPackage.status,
-                                true // set reverse = true
+                                true // reverse = true
                             );
-                            // await loadDeliveries();
+
+                            await loadDeliveries();
+
+                            // Optional: Remove packageId from URL after use
+                            window.history.replaceState({}, document.title, window.location.pathname);
                         } else {
                             setError(`Package ${packageId} not found in delivery.`);
                         }
@@ -98,11 +106,8 @@ const UnionPage = () => {
         if (deliveries.length > 0) {
             handlePackageIdParam();
         }
-    }, [location.search, deliveries, loadDeliveries]);
+    }, [location.search, deliveries]);
 
-
-
-    // Handle search submission
     const handleSearch = async (searchTerm) => {
         if (!searchTerm.trim()) {
             setFilteredDeliveries(deliveries);
@@ -117,7 +122,6 @@ const UnionPage = () => {
                 status: deliveryAPI.mapStatus(delivery.status)
             }));
 
-            // Apply lab filter to search results if needed
             let results = formattedData;
             if (selectedLab && selectedLab.id) {
                 results = formattedData.filter(delivery =>
@@ -134,18 +138,15 @@ const UnionPage = () => {
         }
     };
 
-    // Handle lab selection
     const handleLabSelect = (lab) => {
         setSelectedLab(lab);
 
         if (!lab || !lab.id) {
-            // "All Labs" selected
             setFilteredDeliveries(deliveries);
         } else {
-            // Filter deliveries by selected lab
-            const filtered = deliveries.filter(delivery => {
-                return delivery.lab && delivery.lab.id === lab.id;
-            });
+            const filtered = deliveries.filter(delivery =>
+                delivery.lab && delivery.lab.id === lab.id
+            );
 
             setFilteredDeliveries(filtered);
         }
@@ -157,7 +158,6 @@ const UnionPage = () => {
         );
     };
 
-    // Show loading if we don't have user info yet
     if (!user) {
         return <div className="p-6">Loading user information...</div>;
     }
@@ -168,7 +168,6 @@ const UnionPage = () => {
                 {user.role === "MANAGER" ? "Manager Dashboard" : "Driver Dashboard"}
             </h1>
 
-            {/* Only show search controls for MANAGER role */}
             {user.role === "MANAGER" && (
                 <div className="search-controls">
                     <DropDownMenu onLabSelect={handleLabSelect} />
