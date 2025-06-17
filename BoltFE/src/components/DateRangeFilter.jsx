@@ -18,21 +18,46 @@ const DateRangeFilter = ({ onRangeSelect }) => {
     applyPreset(7);
   }, []);
 
-  const handleApply = () => {
-    if (startDate && endDate) {
-      setSelectedPreset(null);
-      onRangeSelect({ startDate, endDate });
-    }
-  };
-
+  /**
+   * Apply a preset date range (e.g., last 7, 14, 30 days)
+   * @param {number} days - Number of days to go back from today
+   */
   const applyPreset = (days) => {
     const end = new Date();
+    // Set end time to end of day for better filtering
+    end.setHours(23, 59, 59, 999);
+    
     const start = new Date();
     start.setDate(end.getDate() - days);
+    // Set start time to beginning of day
+    start.setHours(0, 0, 0, 0);
+    
     setStartDate(start);
     setEndDate(end);
     setSelectedPreset(days);
     onRangeSelect({ startDate: start, endDate: end });
+  };
+
+  /**
+   * Handle manual date range application
+   * Ensures proper time boundaries for filtering
+   */
+  const handleApply = () => {
+    if (startDate && endDate) {
+      // Create new date objects to avoid mutating state
+      const adjustedStartDate = new Date(startDate);
+      const adjustedEndDate = new Date(endDate);
+      
+      // Set time boundaries for better filtering
+      adjustedStartDate.setHours(0, 0, 0, 0);
+      adjustedEndDate.setHours(23, 59, 59, 999);
+      
+      setSelectedPreset(null);
+      onRangeSelect({ 
+        startDate: adjustedStartDate, 
+        endDate: adjustedEndDate 
+      });
+    }
   };
 
   return (

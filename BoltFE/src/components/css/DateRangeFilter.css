@@ -36,7 +36,7 @@
 
 .apply-button {
   padding: 0.5rem 1rem;
-  background-color: #2b6cb0;
+  background-color: #5C98A7;
   color: white;
   border: none;
   border-radius: 0.375rem;
@@ -53,7 +53,7 @@
 
 .apply-button:hover:not(:disabled),
 .apply-button:focus-visible {
-  background-color: #2c5282;
+  background-color: #497782;
   outline: none;
 }
 
@@ -80,7 +80,7 @@
 }
 
 .preset-button.active {
-  background-color: #2b6cb0;
+  background-color: #5C98A7;
   color: white;
-  border-color: #2b6cb0;
+  border-color: #5C98A7;
 }

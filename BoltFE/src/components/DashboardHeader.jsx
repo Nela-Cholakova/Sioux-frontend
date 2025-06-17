@@ -3,9 +3,9 @@ import './css/DashboardHeader.css';
 
 const Header = () => {
   return (
-    <header className="header">
-      <h1>Admin Dashboard</h1>
-    </header>
+    <div className="text-3xl font-bold mb-8">
+      <h1>Manager Dashboard</h1>
+    </div>
   );
 };
 
