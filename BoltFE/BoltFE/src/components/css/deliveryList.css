@@ -1,0 +1,125 @@
+/* components/DeliveryList.css */
+.delivery-list-container {
+    padding: 8px 0;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+  
+  .delivery-list-container h2 {
+    color: #333;
+    margin-bottom: 16px;
+  }
+  
+  .delivery-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .delivery-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    /* Add transition for smooth hover effect */
+    transition: all 0.2s ease-in-out;
+    /* Add cursor pointer to indicate clickable */
+    cursor: pointer;
+    /* Initial state */
+    background: white;
+    position: relative;
+    top: 0;
+  }
+  
+  .status {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  
+  .status.pending {
+    background-color: #fff3cd;
+    color: #856404;
+  }
+  
+  .status.in-transit {
+    background-color: #cce5ff;
+    color: #004085;
+  }
+  
+  .status.delivered {
+    background-color: #d4edda;
+    color: #155724;
+  }
+  
+  .delivery-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .detail-row {
+    display: flex;
+    gap: 8px;
+  }
+  
+  .label {
+    color: #666;
+    min-width: 100px;
+    font-weight: 500;
+  }
+  
+  .value {
+    color: #333;
+  }
+  
+  .items-section {
+    margin-top: 8px;
+  }
+  
+  .items-list {
+    list-style: none;
+    padding-left: 100px;
+    margin: 4px 0 0 0;
+  }
+  
+  .items-list li {
+    color: #333;
+    padding: 2px 0;
+  }
+  
+  /* Responsive styles */
+  @media (max-width: 480px) {
+    .delivery-list-container {
+      padding: 4px 0;
+    }
+  
+    .detail-row {
+      flex-direction: column;
+      gap: 4px;
+    }
+  
+    .items-list {
+      padding-left: 20px;
+    }
+  }
+
+  /* Hover effect */
+  .delivery-item:hover {
+    /* Lift the item slightly */
+    transform: translateY(-2px);
+    /* Add shadow for "floating" effect */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .no-deliveries {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
