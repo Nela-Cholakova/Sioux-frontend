@@ -7,6 +7,30 @@ const api = axios.create({
   baseURL: API_URL,
 });
 
+api.interceptors.request.use(
+    (config) => {
+        const token = authService.getToken();
+        if (token) {
+            config.headers = {
+                ...config.headers,
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
+            
+            // Log request details
+            console.log('Outgoing Request:', {
+                url: config.url,
+                method: config.method,
+                headers: config.headers,
+                token: token.substring(0, 20) + '...' // Log partial token for security
+            });
+        } else {
+            console.warn('No token found for request');
+        }
+        return config;
+    },
+    (error) => Promise.reject(error)
+
 // Request interceptor: Add auth token if available
 api.interceptors.request.use(
   (config) => {
@@ -26,6 +50,28 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response) {
+      // Log detailed error information
+      console.log('Response Error Details:', {
+        status: error.response.status,
+        statusText: error.response.statusText,
+        data: error.response.data,
+        headers: error.response.headers,
+        config: {
+          url: error.config.url,
+          method: error.config.method,
+          headers: error.config.headers
+        }
+      });
+
+      if (error.response.status === 401) {
+        // Log token information
+        const token = authService.getToken();
+        console.log('Current token:', token);
+        if (token) {
+          const decodedToken = JSON.parse(atob(token.split('.')[1]));
+          console.log('Decoded token:', decodedToken);
+        }
+
       if (error.response.status === 401) {
         // Optional: trigger logout or redirect to login
       }
@@ -55,6 +101,34 @@ const getAllPackages = async () => {
     return [];
   }
 };
+
+const createPackage = async (packageData) => {
+    try {
+        const token = authService.getToken();
+        if (!token) {
+            throw new Error('No authentication token found');
+        }
+
+        const response = await api.post('/packages/request', packageData, {
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+        
+        return response.data;
+    } catch (error) {
+        if (error.response?.status === 401) {
+            console.error('Authentication error:', {
+                status: error.response.status,
+                data: error.response.data
+            });
+            throw new Error('Authentication failed. Please try logging in again.');
+        }
+        throw error;
+    }
+}
 
 // Create a new package
 const createPackage = async (packageData) => {
