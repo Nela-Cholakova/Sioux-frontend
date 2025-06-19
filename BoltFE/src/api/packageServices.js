@@ -1,11 +1,15 @@
 const API_URL = "http://localhost:8080"
+import authService from "./authService";
 
 export async function getUserPackages(id) {
+    const token = authService.getToken();
+
     try {
         const response = await fetch(`${API_URL}/users/${id}/packages`, {
             method: "GET",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
             },
         });
 
@@ -20,7 +24,6 @@ export async function getUserPackages(id) {
             receivedPackages: data.receivedPackages,
             userName: data.userName
         };
-
     } catch (error) {
         console.error("Failed to fetch user packages:", error);
         return null;

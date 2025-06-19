@@ -1,63 +1,102 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import OrderListItem from "../components/orderListItem";
 import { getUserPackages } from "../api/packageServices";
-import "../components/css/userHomeComponent.css";
+import packageService from "../api/packageService";
+import "../pages/css/userHomeComponent.css";
+import authService from "../api/authService";
 
 const UserHomePage = () => {
-  const userId = 5; // TODO: store userId upon logging in instead of hardcoding.
   const [userPackages, setUserPackages] = useState(null);
+  const [detailedPackages, setDetailedPackages] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loggedInUserId, setLoggedInUserId] = useState(null);
 
   useEffect(() => {
-    async function fetchPackages() {
-      const result = await getUserPackages(userId);
-      if (result) {
-        setUserPackages(result);
+    const fetchData = async () => {
+      const decodedToken = authService.getDecodedToken();
+
+      if (decodedToken?.id != null) {
+        const id = decodedToken.id;
+        setLoggedInUserId(id);
+
+        const result = await getUserPackages(id);
+        if (result) {
+          console.log('getUserPackages result:', result);
+          setUserPackages(result);
+
+          const allPackages = [
+            ...(result.sentPackages || []),
+            ...(result.receivedPackages || [])
+          ];
+
+          const detailedPackagesPromises = allPackages.map(async (pkg) => {
+            try {
+              const detailedPkg = await packageService.getPackage(pkg.id);
+              return detailedPkg;
+            } catch (error) {
+              console.error(`Failed to fetch detailed info for package ${pkg.id}:`, error);
+              return pkg;
+            }
+          });
+
+          const detailedPackagesData = await Promise.all(detailedPackagesPromises);
+          setDetailedPackages(detailedPackagesData);
+        } else {
+          console.error("Failed to fetch packages or no data returned");
+        }
+      } else {
+        console.error("User ID not found in token");
       }
+
       setLoading(false);
-    }
+    };
 
-    fetchPackages();
-  }, [userId]);
-
-  if (loading) return <p>Loading orders...</p>;
-
-  const combinedOrders = [
-    ...(userPackages?.sentPackages || []),
-    ...(userPackages?.receivedPackages || [])
-  ];
-
-  console.log("Combined Orders:", combinedOrders);
+    fetchData();
+  }, []);
 
   return (
     <div className="user-home-container">
-      <div className="header">
-        <button className="back-button">◁ Back</button>
-        <h1>Track Your Order</h1>
-        <button className="send-request-btn">Request Sending Order</button>
+      <div className="page-header">
+        <h1>Track Your Orders</h1>
+        <Link to="/user/request-package" className="request-button">Request Sending Order</Link>
       </div>
 
-      <div className="order-list-container">
-        <div className="order-list-header">
-          <h2>My Orders</h2>
-          <h2>Status</h2>
-        </div>
+      {loading ? (
+        <div className="loading">Loading orders...</div>
+      ) : (
+        <div className="order-list-container">
+          <div className="order-list-header">
+            <h2>My Orders</h2>
+          </div>
 
-        <div className="order-list">
-          {combinedOrders.length > 0 ? (
-            combinedOrders.map((order) => (
-              <OrderListItem
-                key={order.id}
-                name={order.receiver?.name?.charAt(0) || "?"}
-                item={order.deliveryAddress}
-                status={order.status || "-"}
-              />
-            ))
-          ) : (
-            <p>No orders found.</p>
-          )}
+          <div className="order-list">
+            {detailedPackages.length > 0 ? (
+              detailedPackages.map((order) => {
+                console.log('Detailed order structure:', order);
+                
+                const isSentPackage = userPackages?.sentPackages?.some(pkg => pkg.id === order.id) || false;
+                const senderId = isSentPackage ? loggedInUserId : order.senderId;
+
+                return (
+                  <OrderListItem
+                    key={order.id}
+                    item={order.deliveryLab?.name || order.deliveryLabName || "Unknown Location"}
+                    status={order.status || "-"}
+                    orderId={order.id}
+                    weight={order.weight}
+                    senderId={senderId}
+                    loggedInUserId={loggedInUserId}
+                    packageData={order}
+                  />
+                );
+              })
+            ) : (
+              <div className="no-orders">No orders found.</div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

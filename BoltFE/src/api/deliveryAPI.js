@@ -1,43 +1,55 @@
-import { fetchApi, getHeaders, API_BASE_URL } from './config';
+import axios from 'axios';
+import authService from './authService';
+
+const API_URL = import.meta.env.VITE_API_URL;
 
 const deliveryAPI = {
+  getAuthHeaders: () => {
+    const token = authService.getToken();
+    return {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      }
+    };
+  },
 
-    getAllDeliveries: async function() {
-    const data = await fetchApi('/deliveries');
-    if (data.deliveries && data.deliveries.length > 0) {
-    }
-    return data.deliveries || [];
-    },
-
-
-  searchDeliveries: async function(orderNumber) {
-    const endpoint = orderNumber 
-      ? `/deliveries/search?orderNumber=${encodeURIComponent(orderNumber)}`
-      : '/deliveries';
-      
-    const data = await fetchApi(endpoint);
+  getAllDeliveries: async function () {
+    const { data } = await axios.get(`${API_URL}/deliveries`, this.getAuthHeaders());
     return data.deliveries || [];
   },
 
+  searchDeliveries: async function (orderNumber) {
+    const endpoint = orderNumber
+        ? `${API_URL}/deliveries/search?orderNumber=${encodeURIComponent(orderNumber)}`
+        : `${API_URL}/deliveries`;
 
-  getDeliveryById: async function(id) {
-    return fetchApi(`/deliveries/${id}`);
+    const { data } = await axios.get(endpoint, this.getAuthHeaders());
+    return data.deliveries || [];
   },
 
-
-  updateDeliveryStatus: async function(deliveryId, status) {
-    return fetchApi('/deliveries/status', {
-      method: 'PUT',
-      headers: getHeaders(),
-      body: JSON.stringify({
-        deliveryId,
-        status
-      })
-    });
+  getDeliveryById: async function (id) {
+    const { data } = await axios.get(`${API_URL}/deliveries/${id}`, this.getAuthHeaders());
+    return data;
   },
 
+  updateDeliveryStatus: async function (deliveryId, status) {
+    return axios.put(
+        `${API_URL}/deliveries/status`,
+        { deliveryId, status },
+        this.getAuthHeaders()
+    );
+  },
 
-  mapStatus: function(backendStatus) {
+  getDriverDeliveries: async function (driverId) {
+    const { data } = await axios.get(
+        `${API_URL}/users/${driverId}/driver/deliveries`,
+        this.getAuthHeaders()
+    );
+    return data.deliveries || [];
+  },
+
+  mapStatus: function (backendStatus) {
     const statusMap = {
       'PENDING': 'Pending',
       'IN_TRANSIT': 'In Transit',

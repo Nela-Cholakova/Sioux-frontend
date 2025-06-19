@@ -1,14 +1,25 @@
-import { useState } from 'react'
-import './App.css'
+import { Outlet } from 'react-router-dom';
+import Header from './components/header';
+import Footer from './components/footer';
+import { useAuth } from './components/AuthContext';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { isReady } = useAuth();
 
+  if (!isReady) {
+    return <div className="app-loading">Loading...</div>; // optional loader
+  }
+  
   return (
-    <>
-      {/* Your app content */}
-    </>
-  )
+    <div className="app-container">
+      <Header />
+      <main className="main-content">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  );
 }
 
-export default App
+export default App;

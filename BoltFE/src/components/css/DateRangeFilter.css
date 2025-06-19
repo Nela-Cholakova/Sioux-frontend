@@ -1,0 +1,86 @@
+.date-range-filter {
+  text-align: center;
+  margin: 2rem auto;
+}
+
+.label {
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.picker-group {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.picker-wrapper {
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+}
+
+.datepicker {
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid #cbd5e0;
+  font-size: 0.875rem;
+  width: 150px;
+  background-color: white;
+}
+
+.apply-button {
+  padding: 0.5rem 1rem;
+  background-color: #5C98A7;
+  color: white;
+  border: none;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.apply-button:disabled {
+  background-color: #a0aec0;
+  cursor: not-allowed;
+}
+
+.apply-button:hover:not(:disabled),
+.apply-button:focus-visible {
+  background-color: #497782;
+  outline: none;
+}
+
+.preset-group {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.preset-button {
+  padding: 0.375rem 0.75rem;
+  background-color: #e2e8f0;
+  border: 1px solid #cbd5e0;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.preset-button:hover {
+  background-color: #cbd5e0;
+}
+
+.preset-button.active {
+  background-color: #5C98A7;
+  color: white;
+  border-color: #5C98A7;
+}

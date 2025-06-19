@@ -59,49 +59,68 @@ const DriverPackagesInfo = () => {
     }, 1000);
   }, []); 
 
-  if (loading) return <div className="packages-page">Loading...</div>;
-  if (error) return <div className="packages-page">Error: {error}</div>;
-  if (!packages.length) return <div className="packages-page">No packages assigned.</div>;
+  // Status mapping for consistent styling
+  const getStatusClass = (status) => {
+    if (!status) return "";
+    
+    status = status.toLowerCase();
+    if (status.includes("pending")) return "pending";
+    if (status.includes("progress") || status.includes("transit")) return "in-transit";
+    if (status.includes("delivered") || status.includes("completed")) return "delivered";
+    return "";
+  };
 
   return (
-    <div className="page-background">
-      <div className="packages-page">
-        <div className="packages-header">
-          <h1>My Packages</h1>
-        </div>
-
-        <div className="packages-list">
-          {packages.map((pkg) => (
-            <div key={pkg.id} className="package-card">
-              <div className="package-header">
-                <span className="package-id">Package #{pkg.id}</span>
-                <span className={`package-status ${pkg.delivery?.status?.toLowerCase()}`}>
-                  {pkg.delivery?.status}
-                </span>
-              </div>
-              
-              <div className="package-content">
-                <div className="info-row">
-                  <strong>From:</strong> 
-                  <span>{pkg.sender?.name}</span>
-                </div>
-                <div className="info-row">
-                  <strong>To:</strong> 
-                  <span>{pkg.receiver?.name}</span>
-                </div>
-                <div className="info-row">
-                  <strong>Address:</strong> 
-                  <span>{pkg.deliveryAddress}</span>
-                </div>
-                <div className="info-row">
-                  <strong>Weight:</strong> 
-                  <span>{pkg.weight} kg</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+    <div className="driver-packages-page">
+      <div className="page-header">
+        <h1>My Packages</h1>
       </div>
+
+      {loading ? (
+        <div className="loading">Loading packages...</div>
+      ) : error ? (
+        <div className="error">{error}</div>
+      ) : !packages.length ? (
+        <div className="no-packages">No packages assigned to you at this time.</div>
+      ) : (
+        <div className="packages-container">
+          <div className="packages-list">
+            {packages.map((pkg) => (
+              <div key={pkg.id} className="package-card">
+                <div className="package-card-header">
+                  <span className="package-id">Package #{pkg.id}</span>
+                  <span className={`package-status ${getStatusClass(pkg.delivery?.status)}`}>
+                    {pkg.delivery?.status}
+                  </span>
+                </div>
+                
+                <div className="package-content">
+                  <div className="info-row">
+                    <span className="info-label">From:</span> 
+                    <span className="info-value">{pkg.sender?.name}</span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">To:</span> 
+                    <span className="info-value">{pkg.receiver?.name}</span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">Address:</span> 
+                    <span className="info-value">{pkg.deliveryAddress}</span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">Weight:</span> 
+                    <span className="info-value">{pkg.weight} kg</span>
+                  </div>
+                </div>
+                
+                <div className="package-actions">
+                  <button className="action-button update-status">Update Status</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

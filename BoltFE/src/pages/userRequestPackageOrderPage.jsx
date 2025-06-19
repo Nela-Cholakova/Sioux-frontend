@@ -1,15 +1,38 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './css/userRequestPackageOrderPage.css';
+import AddressDropDown from '../components/addressDropdown';
+import packageService from '../api/packageService';
+import authService from '../api/authService';
 
-function EmployeePickupRequest() {
+function UserRequestPackageOrder() {
     const [formData, setFormData] = useState({
-        senderId: '',
-        receiverId: '',
-        deliveryAddress: '',
+        receiverEmail: '',
+        sendingLabId: '',
+        sendingLabName: '',
+        deliveryLabId: '',
+        deliveryLabName: '',
         weight: ''
     });
     const [submissionStatus, setSubmissionStatus] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const handleSendingLabSelect = (lab) => {
+        console.log('Selected sending lab:', lab);
+        setFormData(prev => ({
+            ...prev,
+            sendingLabId: lab.id,
+            sendingLabName: lab.name
+        }));
+    };
+
+    const handleDeliveryLabSelect = (lab) => {
+        console.log('Selected delivery lab:', lab);
+        setFormData(prev => ({
+            ...prev,
+            deliveryLabId: lab.id,
+            deliveryLabName: lab.name
+        }));
+    };
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -19,126 +42,142 @@ function EmployeePickupRequest() {
         }));
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setIsSubmitting(true);
+   const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmissionStatus(null);
 
-        try {
-            // Convert weight to number
-            const requestData = {
-                ...formData,
-                senderId: Number(formData.senderId),
-                receiverId: Number(formData.receiverId),
-                weight: Number(formData.weight)
-            };
+    if (!formData.receiverEmail ||
+        !formData.sendingLabId ||
+        !formData.deliveryLabId ||
+        !formData.weight
+    ) {
+        setSubmissionStatus('error');
+        setIsSubmitting(false);
+        alert('Please fill in all fields.');
+        return;
+    }
 
-            // In a real app, you would call your API here
-            // await pickupAPI.createPickupRequest(requestData);
-
-            // Simulate API call delay
-            await new Promise(resolve => setTimeout(resolve, 1000));
-
-            setSubmissionStatus('success');
-            setFormData({
-                senderId: '',
-                receiverId: '',
-                deliveryAddress: '',
-                weight: ''
-            });
-        } catch (error) {
-            console.error('Error submitting pickup request:', error);
-            setSubmissionStatus('error');
-        } finally {
-            setIsSubmitting(false);
+    try {
+        const decodedToken = authService.getDecodedToken();
+        if (!decodedToken?.id) {
+            throw new Error('Unable to get user information. Please login again.');
         }
-    };
+
+        const packageData = {
+            senderId: decodedToken.id,
+            receiverEmail: formData.receiverEmail,
+            sendingLabId: Number(formData.sendingLabId),
+            deliveryAddressId: Number(formData.deliveryLabId),
+            weight: Number(formData.weight)
+        };
+
+        console.log('Submitting package data:', packageData);
+
+        await packageService.createPackage(packageData);
+        setSubmissionStatus('success');
+        setFormData({
+            receiverEmail: '',
+            sendingLabId: '',
+            sendingLabName: '',
+            deliveryLabId: '',
+            deliveryLabName: '',
+            weight: ''
+        });
+    } catch (error) {
+        console.error('Error submitting pickup request:', error);
+        setSubmissionStatus('error');
+        alert(error.message || 'Failed to create package. Please try again.');
+    } finally {
+        setIsSubmitting(false);
+    }
+};
 
     return (
-        <div className="pickup-request-page">
-            <h1>Package Pickup Request</h1>
-            <p className="page-description">
-                Fill out this form to request a package pickup. A courier will be notified to collect your package.
-            </p>
+        <div className="request-package-page">
+            <div className="page-header">
+                <h1>Package Pickup Request</h1>
+            </div>
 
-            {submissionStatus === 'success' && (
-                <div className="alert success">
-                    Your pickup request has been submitted successfully!
-                </div>
-            )}
+            <div className="request-container">
+                <p className="page-description">
+                    Fill out this form to request a package pickup. A courier will be notified to collect your package.
+                </p>
 
-            {submissionStatus === 'error' && (
-                <div className="alert error">
-                    There was an error submitting your request. Please try again.
-                </div>
-            )}
+                {submissionStatus === 'success' && (
+                    <div className="alert success">
+                        Your pickup request has been submitted successfully!
+                    </div>
+                )}
 
-            <form onSubmit={handleSubmit} className="pickup-form">
-                <div className="form-section">
-                    <h2>Package Information</h2>
-                    <div className="form-group">
-                        <label htmlFor="senderId">Sender ID</label>
-                        <input
-                            type="number"
-                            id="senderId"
-                            name="senderId"
-                            value={formData.senderId}
-                            onChange={handleChange}
-                            required
-                            min="1"
-                            placeholder="Your user ID"
-                        />
+                {submissionStatus === 'error' && (
+                    <div className="alert error">
+                        There was an error submitting your request. Please try again.
                     </div>
-                    <div className="form-group">
-                        <label htmlFor="receiverId">Receiver ID</label>
-                        <input
-                            type="number"
-                            id="receiverId"
-                            name="receiverId"
-                            value={formData.receiverId}
-                            onChange={handleChange}
-                            required
-                            min="1"
-                            placeholder="Receiver's user ID"
-                        />
-                    </div>
-                    <div className="form-group">
-                        <label htmlFor="deliveryAddress">Delivery Address</label>
-                        <textarea
-                            id="deliveryAddress"
-                            name="deliveryAddress"
-                            value={formData.deliveryAddress}
-                            onChange={handleChange}
-                            required
-                            rows="3"
-                            placeholder="Full delivery address"
-                        />
-                    </div>
-                    <div className="form-group">
-                        <label htmlFor="weight">Weight (kg)</label>
-                        <input
-                            type="number"
-                            id="weight"
-                            name="weight"
-                            value={formData.weight}
-                            onChange={handleChange}
-                            required
-                            min="0.1"
-                            step="0.1"
-                            placeholder="Package weight in kilograms"
-                        />
-                    </div>
-                </div>
+                )}
 
-                <button
-                    type="submit"
-                    className="submit-button"
-                    disabled={isSubmitting}
-                >
-                    {isSubmitting ? 'Submitting...' : 'Request Pickup'}
-                </button>
-            </form>
+                <form onSubmit={handleSubmit} className="pickup-form">
+                    <div className="form-section">
+                        <h2>Package Information</h2>
+                        <div className="form-group">
+                            <label htmlFor="receiverEmail">Receiver Email</label>
+                            <input
+                                type="email"
+                                id="receiverEmail"
+                                name="receiverEmail"
+                                value={formData.receiverEmail}
+                                onChange={handleChange}
+                                required
+                                placeholder="Receiver's user Email"
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="sendingLabId">Sending Lab</label>
+                            <AddressDropDown onLabSelect={handleSendingLabSelect} />
+                            {formData.sendingLabName && (
+                                <p className="selected-lab">Selected: {formData.sendingLabName}</p>
+                            )}
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="deliveryLabId">Delivery Lab</label>
+                            <AddressDropDown onLabSelect={handleDeliveryLabSelect} />
+                            {formData.deliveryLabName && (
+                                <p className="selected-lab">Selected: {formData.deliveryLabName}</p>
+                            )}
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="weight">Weight (kg)</label>
+                            <input
+                                type="number"
+                                id="weight"
+                                name="weight"
+                                value={formData.weight}
+                                onChange={handleChange}
+                                required
+                                min="0.1"
+                                step="0.1"
+                                placeholder="Package weight in kilograms"
+                            />
+                        </div>
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="submit-button"
+                        disabled={
+                            isSubmitting ||
+                            !formData.receiverEmail ||
+                            !formData.sendingLabId ||
+                            !formData.deliveryLabId ||
+                            !formData.weight
+                        }
+                    >
+                        {isSubmitting ? 'Submitting...' : 'Request Pickup'}
+                    </button>
+                </form>
+            </div>
         </div>
     );
 }
 
-export default EmployeePickupRequest;
+export default UserRequestPackageOrder;
