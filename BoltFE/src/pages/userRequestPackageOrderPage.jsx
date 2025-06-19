@@ -17,6 +17,7 @@ function UserRequestPackageOrder() {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleSendingLabSelect = (lab) => {
+        console.log('Selected sending lab:', lab);
         setFormData(prev => ({
             ...prev,
             sendingLabId: lab.id,
@@ -25,6 +26,7 @@ function UserRequestPackageOrder() {
     };
 
     const handleDeliveryLabSelect = (lab) => {
+        console.log('Selected delivery lab:', lab);
         setFormData(prev => ({
             ...prev,
             deliveryLabId: lab.id,

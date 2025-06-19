@@ -90,14 +90,25 @@ const getAllPackages = async () => {
 // Create a new package
 const createPackage = async (packageData) => {
   try {
+    const token = authService.getToken();
+    console.log('Token:', token);
+
     const decodedToken = authService.getDecodedToken();
+    console.log('Decoded token:', decodedToken);
+
     const backendPackageData = {
       senderId: decodedToken?.id,
       receiverEmail: packageData.receiverEmail,
-      deliveryAddressId: Number(packageData.labId),
+      sendingLabId: Number(packageData.sendingLabId),
+      deliveryAddressId: Number(packageData.deliveryAddressId),
       weight: Number(packageData.weight),
     };
+
+    console.log('Request payload:', backendPackageData);
+
     const response = await api.post("/packages/request", backendPackageData);
+
+    console.log('Response:', response.data);
     return response.data;
   } catch (error) {
     if (error.response?.status === 401) {
@@ -107,6 +118,7 @@ const createPackage = async (packageData) => {
     throw error;
   }
 };
+
 
 // Update a package
 const updatePackage = async (packageId, packageData) => {
